@@ -123,7 +123,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -512,6 +512,8 @@ function vInicio() {
     const gm = r2(gastosMes(mk).reduce((a, m) => a + m.importe, 0));
     out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">Al mes, por ahora</div><div style="font-weight:600;font-size:16px">' + (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
   }
+  // aviso para conectar los dos móviles
+  if (!Sync.hogar && !localStorage.getItem('bote-sin-nube')) out += '<div class="card flat" style="background:#E4EAFF"><div style="font-weight:600">Conectad vuestros dos móviles</div><div class="small" style="color:#1E3BB8">Entrad con vuestro correo para que lo que apunte uno lo vea el otro.</div><div class="row"><button class="btn sm" data-act="cuenta">Iniciar sesión</button><button class="btn sm ghost" data-act="sinNube">Ahora no</button></div></div>';
   // deudas
   const lib = libresEn();
   if (lib) out += '<button class="card flat" data-act="ir" data-v="deudas" style="text-align:left;background:#FFE6D8"><div class="sb"><div><div style="font-weight:600">Deudas · ' + eur(lib.pend, false) + '</div><div class="small" style="color:#8A3A12">' + (lib.fecha ? 'A este ritmo, libres en ' + lib.fecha : 'Apuntad un plan para ver cuándo acabáis') + '</div></div><span class="link" style="color:#8A3A12">Ver</span></div></button>';
@@ -889,6 +891,7 @@ document.addEventListener('click', e => {
   if (b.tagName === 'DETAILS' || b.tagName === 'INPUT') return;
   switch (a) {
     case 'ir': ir(v); break;
+    case 'sinNube': try { localStorage.setItem('bote-sin-nube', '1'); } catch (e) {} render(); break;
     case 'cuenta': abrir('cuenta', {}); Sync.iniciar().then(() => { if (UI.hoja === 'cuenta') renderHoja(); }); break;
     case 'cEntrar': case 'cCrear': case 'cOlvido': case 'cCrearHogar': case 'cUnirse': case 'cSalir': case 'cCopiar': accionCuenta(a); break;
     case 'apuntar': abrir('apuntar', {}); break;
