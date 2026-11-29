@@ -123,7 +123,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.3.0';
+const VERSION = '1.3.2';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -219,6 +219,7 @@ function migrarCuentas() {
   const quien0 = S.ajustes.nombres[0];
   if (pendTot > 0 && !S.cuentas.some(c => c.inicial < 0)) S.cuentas.push({ id: 'cta-banco', nombre: 'Banco (en negativo)', de: quien0, tipo: 'banco', inicial: r2(-pendTot), desde: tope, rev: '', mod: 1 });
   if (!S.cuentas.length) S.cuentas.push({ id: 'cta-principal', nombre: 'Banco de ' + quien0, de: quien0, tipo: 'banco', inicial: 0, desde: tope, rev: '', mod: 1 });
+  S.ajustes.nombres.forEach(n => { if (!S.cuentas.some(c => c.de === n && c.tipo === 'efectivo') && S.cuentas.some(c => c.de === n)) S.cuentas.push({ id: 'cta-efectivo-' + n.toLowerCase(), nombre: 'Efectivo de ' + n, de: n, tipo: 'efectivo', inicial: 0, desde: tope, rev: '', mod: 1 }); });
   banco.forEach(d => S.borr.deudas.push(d.id));
   S.deudas = S.deudas.filter(d => d.tipo !== 'banco');
   S.movs.forEach(m => {
@@ -655,7 +656,7 @@ function vInicio() {
   const lib = libresEn();
   if (lib) out += '<button class="card flat" data-act="ir" data-v="deudas" style="text-align:left;background:#FFE6D8"><div class="sb"><div><div style="font-weight:600">Deudas · ' + eur(lib.pend, false) + '</div><div class="small" style="color:#8A3A12">' + (lib.fecha ? 'A este ritmo, libres en ' + lib.fecha : 'Apuntad un plan para ver cuándo acabáis') + '</div></div><span class="link" style="color:#8A3A12">Ver</span></div></button>';
   // tarros
-  const cuales = [colchon()].concat(S.tarros.filter(t => t.tipo === 'meta').slice(0, 1), [tarro('vet')]).slice(0, 3);
+  const cuales = [colchon()].concat(S.tarros.filter(t => t.tipo === 'meta').slice(0, 1), [tarro('vet')], S.tarros).filter((t, i, l) => t && l.indexOf(t) === i).slice(0, 3);
   out += '<div class="sbb"><h2>Vuestros tarros</h2><button class="link" data-act="ir" data-v="tarros">Ver todos</button></div><div class="jars">' + cuales.map(t => jar(t)).join('') + '</div>';
   // familia
   const fam = familiaMes(mk), totF = Object.values(fam).reduce((a, b) => a + b, 0);
@@ -768,7 +769,7 @@ function vCuentas() {
 }
 function hBanco() {
   const c = cuenta(UI.d.id); const d = UI.d;
-  if (d.nombre === undefined) { d.nombre = c ? c.nombre : ''; d.de = c ? c.de : S.ajustes.yo; d.tipoC = c ? c.tipo : 'banco'; d.saldo = ''; }
+  if (d.nombre === undefined) { d.nombre = c ? c.nombre : ''; d.de = c ? c.de : (d.de || S.ajustes.yo); d.tipoC = c ? c.tipo : (d.tipoC || 'banco'); d.saldo = ''; }
   const chipsDe = '<div class="chips">' + S.ajustes.nombres.concat(['Los dos']).map(n => '<button class="chip' + (d.de === n ? ' on' : '') + '" data-act="bDe" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
   const chipsTipo = '<div class="chips">' + [['banco', 'Banco'], ['efectivo', 'Efectivo'], ['ahorro', 'Ahorros']].map(x => '<button class="chip' + (d.tipoC === x[0] ? ' on' : '') + '" data-act="bTipo" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   if (!c) {
@@ -845,12 +846,16 @@ function hApuntarIn() {
   d.modo = d.modo || 'gasto'; d.txt = d.txt || ''; d.cat = d.cat || ''; d.quien = d.quien || S.ajustes.yo; d.fecha = d.fecha || hoyISO(); d.tipo = d.tipo || 'factura';
   if (d.tarro === undefined) d.tarro = '';
   if (!d.cuenta || !cuenta(d.cuenta)) d.cuenta = cuentaDef(d.quien);
+  if (d.modo === 'cobro' && !d.ctaTocada) { const c0 = cuenta(d.cuenta); if (c0 && c0.saldo < 0) { const alt = S.cuentas.find(c => c.de === d.quien && c.saldo >= 0) || S.cuentas.find(c => c.saldo >= 0); if (alt) d.cuenta = alt.id; } }
+  if (d.modo === 'gasto' && !d.ctaTocada && !cuenta(d.cuenta)) d.cuenta = cuentaDef(d.quien);
   const imp = r2(num(d.txt));
   const cta = cuenta(d.cuenta);
   let out = '<div class="top"><button class="rbtn" aria-label="Cerrar" data-act="cerrar">' + I.x + '</button><div class="seg" style="width:200px;' + (d.editId ? 'visibility:hidden' : '') + '"><button class="' + (d.modo === 'gasto' ? 'on' : '') + '" data-act="modo" data-v="gasto">Gasto</button><button class="' + (d.modo === 'cobro' ? 'on' : '') + '" data-act="modo" data-v="cobro">Cobro</button></div><div style="width:44px"></div></div>';
   out += '<div><div class="big-amt">' + (d.txt ? esc(d.txt) : '0') + '€</div><div class="sub" style="text-align:center">' + (d.modo === 'cobro' ? (d.tipo === 'factura' ? 'Base del bolo, sin IVA' : 'Lo que te entra') : 'Pagado por ' + esc(d.quien)) + ' · ' + fechaBonita(d.fecha) + '</div></div>';
   const quien = '<div class="chips">' + S.ajustes.nombres.map(n => '<button class="chip' + (d.quien === n ? ' on' : '') + '" data-act="quien" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
-  const cuentasHtml = titulo => '<div><h2 style="font-size:13px;margin-bottom:8px">' + titulo + '</h2>' + (S.cuentas.length ? '<div class="chips">' + S.cuentas.map(c => '<button class="chip' + (d.cuenta === c.id ? ' on' : '') + '" style="flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;min-height:50px" data-act="cta" data-v="' + c.id + '"><span>' + esc(c.nombre) + '</span><span style="font-size:11px;font-weight:500;opacity:.75;color:' + (c.saldo < 0 && d.cuenta !== c.id ? '#C2410C' : 'inherit') + '">' + eur(c.saldo, false) + '</span></button>').join('') + '</div>' : '<button class="btn sm dark" data-act="banco">Añade una cuenta primero</button>') + '</div>';
+  const cuentasHtml = titulo => '<div><h2 style="font-size:13px;margin-bottom:8px">' + titulo + '</h2>' + '<div class="chips">' + S.cuentas.map(c => '<button class="chip' + (d.cuenta === c.id ? ' on' : '') + '" style="flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;min-height:50px" data-act="cta" data-v="' + c.id + '"><span>' + esc(c.nombre) + '</span><span style="font-size:11px;font-weight:500;opacity:.75;color:' + (c.saldo < 0 && d.cuenta !== c.id ? '#C2410C' : 'inherit') + '">' + eur(c.saldo, false) + '</span></button>').join('') +
+    (S.cuentas.some(c => c.tipo === 'efectivo' && c.de === d.quien) ? '' : '<button class="chip" style="flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;min-height:50px;border:1.5px dashed #B9B7AE;background:transparent" data-act="ctaEfectivo"><span>Efectivo de ' + esc(d.quien) + '</span><span style="font-size:11px;font-weight:500;opacity:.75">en mano</span></button>') +
+    '<button class="chip" style="min-height:50px;border:1.5px dashed #B9B7AE;background:transparent" data-act="ctaOtra">+ Otra cuenta</button></div></div>';
   if (d.modo === 'gasto') {
     out += '<div><h2 style="font-size:13px;margin-bottom:8px">¿En qué?</h2><div class="chips">' + CATS.map(c => '<button class="chip' + (d.cat === c.id ? ' on' : '') + '" data-act="cat" data-v="' + c.id + '">' + c.n + '</button>').join('') + '</div></div>';
     if (d.cat === 'familia') out += '<div><h2 style="font-size:13px;margin-bottom:8px">¿Para quién?</h2><div class="sb">' + S.ajustes.animales.concat(['Todos']).map((a, i) => '<button data-act="para" data-v="' + esc(a) + '" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;' + (d.para === a ? 'font-weight:600' : 'color:#6B6A72') + '"><div class="av" style="width:46px;height:46px;border-radius:23px;color:#15151A;background:' + (a === 'Todos' ? '#DFDDD5' : ANIM_COL[i % ANIM_COL.length]) + ';' + (d.para === a ? 'outline:3px solid #15151A' : '') + '">' + esc(a.slice(0, 3)) + '</div>' + esc(a) + '</button>').join('') + '</div></div>';
@@ -865,7 +870,7 @@ function hApuntarIn() {
     out += cuentasHtml('¿Dónde entra el dinero?');
     const bd = bancoDeuda();
     if (cta && cta.saldo < -0.004 && cta.tipo !== 'efectivo') {
-      out += '<div class="card flat" style="background:#FFE6D8"><div class="small" style="color:#8A3A12"><b>' + esc(cta.nombre) + ' está en negativo (' + eur(cta.saldo) + ').</b> Si lo ingresas ahí, el banco se queda hasta ' + eur(-cta.saldo) + ' para tapar el negativo y te puede dejar sin dinero para la semana. Si lo necesitas, guárdalo en efectivo o en otra cuenta y elige cuánto mandas a la deuda.</div></div>';
+      out += '<div class="card flat" style="background:#FFE6D8"><div class="small" style="color:#8A3A12"><b>' + esc(cta.nombre) + ' está en negativo (' + eur(cta.saldo) + ').</b> Si lo ingresas ahí, el banco se queda hasta ' + eur(-cta.saldo) + ' para tapar el negativo y te puede dejar sin dinero para la semana. Si no lo vas a ingresar ahí, elige arriba «Efectivo» u otra cuenta y podrás decidir cuánto mandas a la deuda (o nada).</div></div>';
     } else if (bd) {
       const m = d.dModo || 'normal';
       out += '<div class="card flat"><div><h2>¿Mandas algo al negativo?</h2><div class="small">' + esc(bd.nombre) + ' está en ' + eur(-bd.pendiente) + '. Lo que elijas se pasa a esa cuenta para bajar la deuda.</div></div>' +
@@ -1142,8 +1147,10 @@ document.addEventListener('click', e => {
       if (!c) {
         const nombre = (d.nombre || '').trim() || (d.tipoC === 'efectivo' ? 'Efectivo de ' + d.de : d.tipoC === 'ahorro' ? 'Ahorros de ' + d.de : 'Banco de ' + d.de);
         const ahora = Date.now();
-        S.cuentas.push({ id: uid(), nombre, de: d.de, tipo: d.tipoC || 'banco', inicial: r2(num(String(d.saldo || '0').replace('−', '-'))), desde: ahora, rev: hoyISO(), mod: ahora });
-        recalcular(); guardar(); cerrar(); ir('cuentas'); toast('Cuenta añadida'); break;
+        const nueva = { id: uid(), nombre, de: d.de, tipo: d.tipoC || 'banco', inicial: r2(num(String(d.saldo || '0').replace('−', '-'))), desde: ahora, rev: hoyISO(), mod: ahora };
+        S.cuentas.push(nueva); recalcular(); guardar(); toast('Cuenta añadida');
+        if (UI.vuelta) { const vuelta = UI.vuelta; UI.vuelta = null; vuelta.cuenta = nueva.id; vuelta.ctaTocada = true; abrir('apuntar', vuelta); break; }
+        cerrar(); ir('cuentas'); break;
       }
       Object.assign(c, { nombre: (d.nombre || '').trim() || c.nombre, de: d.de, tipo: d.tipoC, mod: Date.now() });
       recalcular(); guardar(); toast('Guardado'); renderHoja(); render(); break;
@@ -1155,6 +1162,12 @@ document.addEventListener('click', e => {
     case 'guardarTraspaso': { const imp = num(d.imp); if (imp <= 0) { toast('Pon un importe'); break; } if (d.desde === d.hacia) { toast('Elige dos cuentas distintas'); break; } traspasar(d.desde, d.hacia, imp, d.nota); cerrar(); ir('cuentas'); toast('Dinero movido'); break; }
     case 'bTipo': d.tipoC = v; renderHoja(); break;
     case 'cta': d.cuenta = v; d.ctaTocada = true; renderHoja(); break;
+    case 'ctaEfectivo': {
+      // Crea al momento la cuenta de efectivo de esa persona, empezando en 0 €.
+      const ahora = Date.now(), c = { id: uid(), nombre: 'Efectivo de ' + d.quien, de: d.quien, tipo: 'efectivo', inicial: 0, desde: ahora, rev: hoyISO(), mod: ahora };
+      S.cuentas.push(c); recalcular(); guardar(); d.cuenta = c.id; d.ctaTocada = true; toast('Cuenta de efectivo creada'); renderHoja(); break;
+    }
+    case 'ctaOtra': { const vuelta = Object.assign({}, d); UI.vuelta = vuelta; abrir('banco', { de: d.quien, tipoC: 'banco' }); break; }
     case 'ret': d.ret = d.ret === false; renderHoja(); break;
     case 'dModo': d.dModo = v; renderHoja(); break;
     case 'editarMov': {
@@ -1167,7 +1180,7 @@ document.addEventListener('click', e => {
     case 'cuenta': abrir('cuenta', {}); Sync.iniciar().then(() => { if (UI.hoja === 'cuenta') renderHoja(); }); break;
     case 'cEntrar': case 'cCrear': case 'cOlvido': case 'cCrearHogar': case 'cUnirse': case 'cSalir': case 'cCopiar': accionCuenta(a); break;
     case 'apuntar': abrir('apuntar', {}); break;
-    case 'cerrar': cerrar(); break;
+    case 'cerrar': if (UI.hoja === 'banco' && UI.vuelta) { const vuelta = UI.vuelta; UI.vuelta = null; abrir('apuntar', vuelta); break; } cerrar(); break;
     case 'mov': abrir('mov', { id }); break;
     case 'tarro': abrir('tarro', { id }); break;
     case 'nuevoTarro': abrir('nuevoTarro', {}); break;
