@@ -123,7 +123,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.3.2';
+const VERSION = '1.3.3';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -174,7 +174,7 @@ const catDe = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
 // Los TARROS solo apartan parte de ese dinero. Lo que no está en ningún tarro es «sin apartar».
 function nuevoEstado() {
   return {
-    v: 3, creado: hoyISO(), listo: false,
+    v: 4, creado: hoyISO(), listo: false,
     ajustes: { yo: 'Sena', nombres: ['Sena', 'Sara'], animales: ['Susi', 'Salsa', 'Mun', 'Pájaros', 'Peces'], sueldo: 0, colchonMeses: 3, pctDeuda: 40, iva: 21, irpf: 15, renta: 20, semanas: 6 },
     tarros: [
       { id: 'hacienda', tipo: 'hacienda', nombre: 'Hacienda', color: '#CFC6FF', saldo: 0, objetivo: 0 },
@@ -199,6 +199,7 @@ function normalizar() {
   if ((S.v || 1) < 2) migrar();
   if (S.v < 3) migrarCuentas();
   completar();
+  if (S.v < 4) arreglarGastosViejos();
   recalcular();
 }
 // v1 guardaba los saldos sueltos: ahora salen de los movimientos.
@@ -229,6 +230,16 @@ function migrarCuentas() {
   const aj = S.movs.filter(m => m.t === 'ajuste').map(m => m.id);
   S.borr.movs.push(...aj); S.movs = S.movs.filter(m => m.t !== 'ajuste');
   S.v = 3;
+}
+// 1.3.x: las cuentas creadas al pasar al modelo nuevo no contaban los gastos apuntados antes con la tarjeta.
+// Se suman ahora al negativo, solo si nadie ha corregido ese saldo a mano (mod === 1). Es determinista: los dos móviles llegan a lo mismo.
+function arreglarGastosViejos() {
+  S.cuentas.forEach(c => {
+    if (!(c.id === 'cta-banco' || c.id === 'cta-principal') || c.mod !== 1 || c.fixG) return;
+    const viejos = S.movs.filter(m => (m.t === 'gasto' || m.t === 'pagoDeuda') && m.cuenta === c.id && (m.ts || 0) < (c.desde || 0));
+    c.inicial = r2((+c.inicial || 0) - viejos.reduce((a, m) => a + m.importe, 0)); c.fixG = true;
+  });
+  S.v = 4;
 }
 // Deja todo listo aunque lleguen datos de un móvil con una versión anterior.
 function completar() {
@@ -1317,7 +1328,7 @@ function finOnboarding() {
     S.cuentas.push({ id: uid(), nombre: 'Ahorros', de: yo, tipo: 'ahorro', inicial: r2(ahorro), desde: ahora, rev: hoyISO(), mod: ahora });
     S.movs.unshift({ id: uid(), t: 'inicial', tarro: 'colchon', importe: ahorro, fecha: hoyISO(), ts: ahora, quien: yo, nota: 'Ahorros apartados al empezar' });
   }
-  S.listo = true; S.v = 3; UI.d = {}; recalcular(); guardar(); render();
+  S.listo = true; S.v = 4; UI.d = {}; recalcular(); guardar(); render();
   if (!localStorage.getItem('bote-tuto')) abrirTutorial();
 }
 function exportar() {
