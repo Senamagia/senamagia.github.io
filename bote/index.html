@@ -96,9 +96,13 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rbtn{width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .big-amt{text-align:center;font-family:'Instrument Serif',serif;font-size:76px;line-height:1;padding:4px 0;word-break:break-all}
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.keys button{height:54px;font-size:24px;font-weight:500;border-radius:16px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.keys button{height:50px;font-size:26px;font-weight:600;border-radius:14px;background:#fff;color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .keys button:active{background:#DFDDD5}
+.teclado{position:sticky;bottom:0;z-index:5;margin:0 -20px calc(-1 * (env(safe-area-inset-bottom) + 24px));padding:10px 20px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:1px solid #DFDDD5;box-shadow:0 -12px 24px rgba(21,21,26,.07);display:flex;flex-direction:column;gap:8px}
+.visor{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:#fff;border-radius:16px;padding:8px 14px}
+.visor .n{font-family:'Inter Tight',system-ui,sans-serif;font-weight:700;font-size:36px;line-height:1.1;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.visor .n.vacio{color:#B9B7AE}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:20px;font-size:14px;z-index:60;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .bar{display:flex;height:22px;border-radius:11px;overflow:hidden;gap:3px}
 .prog{height:10px;background:#EEEDE8;border-radius:5px;overflow:hidden}
@@ -123,7 +127,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.3.3';
+const VERSION = '1.3.4';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -480,7 +484,7 @@ function merge(a, b) {
   };
   const out = Object.assign({}, a);
   out.borr = borr;
-  out.movs = porId(a.movs, b.movs, borr.movs, false).map(x => Object.assign({}, x));
+  out.movs = porId(a.movs, b.movs, borr.movs, true).map(x => Object.assign({}, x));
   out.tarros = porId(a.tarros, b.tarros, borr.tarros, true).map(x => Object.assign({}, x));
   out.deudas = porId(a.deudas, b.deudas, borr.deudas, true).map(x => Object.assign({}, x));
   out.cuentas = porId(a.cuentas, b.cuentas, borr.cuentas, true).map(x => Object.assign({}, x));
@@ -862,7 +866,7 @@ function hApuntarIn() {
   const imp = r2(num(d.txt));
   const cta = cuenta(d.cuenta);
   let out = '<div class="top"><button class="rbtn" aria-label="Cerrar" data-act="cerrar">' + I.x + '</button><div class="seg" style="width:200px;' + (d.editId ? 'visibility:hidden' : '') + '"><button class="' + (d.modo === 'gasto' ? 'on' : '') + '" data-act="modo" data-v="gasto">Gasto</button><button class="' + (d.modo === 'cobro' ? 'on' : '') + '" data-act="modo" data-v="cobro">Cobro</button></div><div style="width:44px"></div></div>';
-  out += '<div><div class="big-amt">' + (d.txt ? esc(d.txt) : '0') + '€</div><div class="sub" style="text-align:center">' + (d.modo === 'cobro' ? (d.tipo === 'factura' ? 'Base del bolo, sin IVA' : 'Lo que te entra') : 'Pagado por ' + esc(d.quien)) + ' · ' + fechaBonita(d.fecha) + '</div></div>';
+  out += '<div class="sub" style="text-align:center">' + (d.modo === 'cobro' ? 'Cobro' : 'Gasto pagado por ' + esc(d.quien)) + ' · ' + fechaBonita(d.fecha) + '</div>';
   const quien = '<div class="chips">' + S.ajustes.nombres.map(n => '<button class="chip' + (d.quien === n ? ' on' : '') + '" data-act="quien" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>';
   const cuentasHtml = titulo => '<div><h2 style="font-size:13px;margin-bottom:8px">' + titulo + '</h2>' + '<div class="chips">' + S.cuentas.map(c => '<button class="chip' + (d.cuenta === c.id ? ' on' : '') + '" style="flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;min-height:50px" data-act="cta" data-v="' + c.id + '"><span>' + esc(c.nombre) + '</span><span style="font-size:11px;font-weight:500;opacity:.75;color:' + (c.saldo < 0 && d.cuenta !== c.id ? '#C2410C' : 'inherit') + '">' + eur(c.saldo, false) + '</span></button>').join('') +
     (S.cuentas.some(c => c.tipo === 'efectivo' && c.de === d.quien) ? '' : '<button class="chip" style="flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 14px;min-height:50px;border:1.5px dashed #B9B7AE;background:transparent" data-act="ctaEfectivo"><span>Efectivo de ' + esc(d.quien) + '</span><span style="font-size:11px;font-weight:500;opacity:.75">en mano</span></button>') +
@@ -896,20 +900,23 @@ function hApuntarIn() {
       out += '<h2 style="font-size:13px">Qué pasa con ese dinero</h2><div class="list">' + r.partes.map(p => '<div class="li"><span class="dot" style="background:' + colorParte(p) + '"></span><div class="grow"><div class="t">' + esc(nombreParte(p)) + '</div><div class="small">' + esc(p.por) + '</div></div><span class="amt">' + eur(p.importe) + '</span></div>').join('') + '</div>';
     }
   }
-  out += '<div class="keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => '<button data-act="tecla" data-v="' + k + '"' + (k === '⌫' ? ' aria-label="Borrar"' : '') + '>' + (k === '⌫' ? I.borrar : k) + '</button>').join('') + '</div>';
   const ok = imp > 0 && cta && (d.modo === 'cobro' || d.cat);
-  out += '<button class="btn" data-act="guardarApunte"' + (ok ? '' : ' disabled') + '>' + (d.editId ? 'Guardar cambios' : d.modo === 'gasto' ? (d.cat ? 'Guardar' : 'Elige en qué') : 'Guardar cobro') + '</button>';
+  out += '<div class="teclado"><div class="visor"><span class="sub">' + (d.modo === 'cobro' ? (d.tipo === 'factura' ? 'Base, sin IVA' : 'Importe') : 'Importe') + '</span><span class="n' + (d.txt ? '' : ' vacio') + '" aria-live="polite">' + (d.txt ? esc(d.txt) : '0') + ' €</span></div>' +
+    '<div class="keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => '<button data-act="tecla" data-v="' + k + '"' + (k === '⌫' ? ' aria-label="Borrar"' : '') + '>' + (k === '⌫' ? I.borrar : k) + '</button>').join('') + '</div>' +
+    '<button class="btn" data-act="guardarApunte"' + (ok ? '' : ' disabled') + '>' + (d.editId ? 'Guardar cambios' : d.modo === 'gasto' ? (d.cat ? 'Guardar' : 'Elige en qué') : 'Guardar cobro') + '</button></div>';
   return out;
 }
 function hMov() {
   const m = S.movs.find(x => x.id === UI.d.id); if (!m) return cab('Movimiento');
   const L = (a, b) => '<div class="li"><span class="grow">' + a + '</span><b>' + b + '</b></div>';
   let det = '';
+  const selCta = (txt) => '<div class="field"><label for="mv-cta">' + txt + '</label><select id="mv-cta" data-act="movCta" data-id="' + m.id + '">' + S.cuentas.map(c => '<option value="' + c.id + '"' + (m.cuenta === c.id ? ' selected' : '') + '>' + esc(c.nombre) + ' (' + eur(c.saldo, false) + ')</option>').join('') + '</select></div>';
+  const cambiar = (m.t === 'gasto' || m.t === 'pagoDeuda') ? '<h2 style="font-size:13px">¿Os equivocasteis?</h2><div class="fields">' + selCta(m.t === 'gasto' ? 'Pagado con' : 'Pagado con') + (m.t === 'gasto' ? '<div class="field"><label>Pagado por</label><div class="chips">' + S.ajustes.nombres.map(n => '<button class="chip' + (m.quien === n ? ' on' : '') + '" style="background:' + (m.quien === n ? '#15151A' : '#EEEDE8') + '" data-act="movQuien" data-id="' + m.id + '" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>' : '') + '</div><div class="small">Al cambiarlo, el dinero se mueve solo a la cuenta correcta.</div>' : '';
   if (m.t === 'gasto') det = L('Categoría', catDe(m.cat).n + (m.para ? ' · ' + esc(m.para) : '')) + L('Pagado con', esc(nombreCta(m.cuenta))) + (tarroDe(m) ? L('Del tarro', esc((tarro(tarroDe(m)) || {}).nombre || '')) : '') + (m.fijo ? L('Se repite cada mes', 'Sí') : '');
   if (m.t === 'cobro') det = L('Entró en', esc(nombreCta(m.cuenta))) + (m.tipo === 'factura' ? L('Base', eur(m.base)) + L('IVA / IRPF', eur(m.iva) + ' / ' + (m.ret === false ? 'sin retención' : eur(-m.irpf))) : '') + (m.partes || []).map(p => L('→ ' + esc(nombreParte(p)), eur(p.importe))).join('');
   if (m.t === 'traspaso') det = L('De', esc(nombreCta(m.desde))) + L('A', esc(nombreCta(m.hacia)));
   if (m.t === 'pagoDeuda') det = L('Pagado con', esc(nombreCta(m.cuenta)));
-  return cab('Movimiento') + '<div class="big-amt" style="font-size:60px">' + eur(m.importe) + '</div><div class="list">' + L('Fecha', fechaBonita(m.fecha)) + (m.quien ? L('Quién', esc(m.quien)) : '') + (m.nota ? L('Nota', esc(m.nota)) : '') + det + '</div>' + (m.t === 'gasto' || (m.t === 'cobro' && !m.deudaNos) ? '<button class="btn dark" data-act="editarMov" data-id="' + m.id + '">Corregir</button>' : '') + (m.repe ? '<div class="small" style="color:#8A3A12">Este sueldo está repetido (se pagó desde los dos móviles) y no cuenta. Podéis borrarlo.</div>' : '') + '<button class="btn line" data-act="borrarMov" data-id="' + m.id + '">Borrar este movimiento</button><div class="small" style="text-align:center">Al borrarlo, el dinero vuelve a su sitio.</div>';
+  return cab('Movimiento') + '<div class="big-amt" style="font-size:60px">' + eur(m.importe) + '</div><div class="list">' + L('Fecha', fechaBonita(m.fecha)) + (m.quien ? L('Quién', esc(m.quien)) : '') + (m.nota ? L('Nota', esc(m.nota)) : '') + det + '</div>' + cambiar + (m.t === 'gasto' || (m.t === 'cobro' && !m.deudaNos) ? '<button class="btn dark" data-act="editarMov" data-id="' + m.id + '">Corregir importe, categoría…</button>' : '') + (m.repe ? '<div class="small" style="color:#8A3A12">Este sueldo está repetido (se pagó desde los dos móviles) y no cuenta. Podéis borrarlo.</div>' : '') + '<button class="btn line" data-act="borrarMov" data-id="' + m.id + '">Borrar este movimiento</button><div class="small" style="text-align:center">Al borrarlo, el dinero vuelve a su sitio.</div>';
 }
 function hTarro() {
   const t = tarro(UI.d.id); if (!t) return cab('Tarro');
@@ -1141,7 +1148,7 @@ async function accionCuenta(a) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v, id = b.dataset.id, d = UI.d;
-  if (b.tagName === 'DETAILS' || b.tagName === 'INPUT') return;
+  if (b.tagName === 'DETAILS' || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
   switch (a) {
     case 'ir': ir(v); break;
     case 'tutorial': abrirTutorial(); break;
@@ -1173,6 +1180,7 @@ document.addEventListener('click', e => {
     case 'guardarTraspaso': { const imp = num(d.imp); if (imp <= 0) { toast('Pon un importe'); break; } if (d.desde === d.hacia) { toast('Elige dos cuentas distintas'); break; } traspasar(d.desde, d.hacia, imp, d.nota); cerrar(); ir('cuentas'); toast('Dinero movido'); break; }
     case 'bTipo': d.tipoC = v; renderHoja(); break;
     case 'cta': d.cuenta = v; d.ctaTocada = true; renderHoja(); break;
+    case 'movQuien': { const m = S.movs.find(x => x.id === id); if (m && m.quien !== v) { const antes = principal(m.quien); m.quien = v; if (antes && m.cuenta === antes.id) { const p = cuenta(cuentaDef(v)) || principal(v); if (p && confirm('¿Cambiar también la cuenta a «' + p.nombre + '»?')) m.cuenta = p.id; } m.mod = Date.now(); recalcular(); guardar(); toast('Cambiado'); renderHoja(); render(); } break; }
     case 'ctaEfectivo': {
       // Crea al momento la cuenta de efectivo de esa persona, empezando en 0 €.
       const ahora = Date.now(), c = { id: uid(), nombre: 'Efectivo de ' + d.quien, de: d.quien, tipo: 'efectivo', inicial: 0, desde: ahora, rev: hoyISO(), mod: ahora };
@@ -1277,6 +1285,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset.act === 'movCta') { const m = S.movs.find(x => x.id === el.dataset.id); if (m && m.cuenta !== el.value) { m.cuenta = el.value; m.mod = Date.now(); recalcular(); guardar(); toast('Ahora sale de ' + nombreCta(el.value)); renderHoja(); render(); } return; }
   if (el.dataset.d !== undefined) { UI.d[el.dataset.d] = el.value; if (['fecha', 'objetivo', 'tarro', 'dImp', 'desde', 'hacia'].includes(el.dataset.d) && ['nuevoTarro', 'apuntar', 'traspaso'].includes(UI.hoja)) renderHoja(); }
   if (el.dataset.aj !== undefined) {
     const k = el.dataset.aj; const a = S.ajustes;
