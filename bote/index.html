@@ -127,7 +127,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.3.5';
+const VERSION = '1.4.0';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -178,7 +178,7 @@ const catDe = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
 // Los TARROS solo apartan parte de ese dinero. Lo que no está en ningún tarro es «sin apartar».
 function nuevoEstado() {
   return {
-    v: 4, creado: hoyISO(), listo: false,
+    v: 4, creado: hoyISO(), listo: false, planes: {},
     ajustes: { yo: 'Sena', nombres: ['Sena', 'Sara'], animales: ['Susi', 'Salsa', 'Mun', 'Pájaros', 'Peces'], sueldo: 0, colchonMeses: 3, pctDeuda: 40, iva: 21, irpf: 15, renta: 20, semanas: 6 },
     tarros: [
       { id: 'hacienda', tipo: 'hacienda', nombre: 'Hacienda', color: '#CFC6FF', saldo: 0, objetivo: 0 },
@@ -247,6 +247,7 @@ function arreglarGastosViejos() {
 }
 // Deja todo listo aunque lleguen datos de un móvil con una versión anterior.
 function completar() {
+  if (!S.planes) S.planes = {};
   S.cuentas.forEach(c => { if (c.inicial == null) { c.inicial = r2(+c.saldo || 0); c.desde = c.mod || 0; c.rev = c.fecha || ''; } if (!c.tipo) c.tipo = c.efectivo ? 'efectivo' : 'banco'; });
   S.movs.forEach(m => { if ((m.t === 'gasto' || m.t === 'cobro' || m.t === 'pagoDeuda') && !m.cuenta) { const p = principal(m.quien); if (p) m.cuenta = p.id; } });
 }
@@ -492,9 +493,42 @@ function merge(a, b) {
   const yo = a.ajustes.yo;
   out.ajustes = Object.assign({}, ((b.ajustes && b.ajustes.mod) || 0) > (a.ajustes.mod || 0) ? b.ajustes : a.ajustes, { yo });
   out.ideas = Object.assign({}, b.ideas || {}, a.ideas || {});
+  out.planes = Object.assign({}, a.planes || {});
+  Object.entries(b.planes || {}).forEach(([k, p]) => { const q = out.planes[k]; if (!q || (p.mod || 0) > (q.mod || 0)) out.planes[k] = p; });
   out.creado = [a.creado, b.creado].filter(Boolean).sort()[0] || hoyISO();
   out.listo = !!(a.listo || b.listo); out.v = Math.max(a.v || 1, b.v || 1);
   return out;
+}
+
+/* ---------- plan del mes: estirar un cobro hasta fin de mes ---------- */
+const mesSig = () => { const h = new Date(); return mesKey(hoyISO(new Date(h.getFullYear(), h.getMonth() + 1, 1))); };
+const finDeMes = mk => new Date(+mk.slice(0, 4), +mk.slice(5), 0).getDate();
+const nombreMes = mk => MESES[+mk.slice(5) - 1];
+function planDe(mk) { const p = (S.planes || {})[mk]; return p && !p.borrado ? p : null; }
+function fijoPagado(f) { return f.mov && S.movs.some(m => m.id === f.mov); }
+function cuentasPlan(p, mk) {
+  // V = lo que queda para el día a día una vez quitados los pagos fijos y el margen.
+  const fijos = r2((p.fijos || []).reduce((a, f) => a + (+f.imp || 0), 0));
+  const margen = p.margen ? r2((p.importe - fijos) * .1) : 0;
+  const dia = r2(p.importe - fijos - margen);
+  const dias = finDeMes(mk) - (+String(p.desde || '01').slice(-2) || 1) + 1;
+  return { fijos, margen, dia, dias, porDia: dias > 0 ? Math.floor(dia / dias) : 0 };
+}
+function estadoPlan(mk) {
+  const p = planDe(mk); if (!p) return null;
+  const c = cuentasPlan(p, mk), hoy = hoyISO();
+  const desde = p.desde || mk + '-01';
+  const cuenta = m => (m.t === 'gasto' || m.t === 'pagoDeuda') && !tarroDe(m) && mesKey(m.fecha) === mk && m.fecha >= desde;
+  const pagadosPlan = (p.fijos || []).filter(fijoPagado);
+  const enlazados = new Set(pagadosPlan.map(f => f.mov));
+  // Los pagos fijos ya pagados no cuentan como día a día (cuenta lo previsto; si costó más, la diferencia sí).
+  let antes = 0, hoyG = 0;
+  S.movs.filter(cuenta).forEach(m => { let imp = m.importe; if (enlazados.has(m.id)) { const f = pagadosPlan.find(x => x.mov === m.id); imp = Math.max(0, imp - (+f.imp || 0)); } if (m.fecha < hoy) antes += imp; else if (m.fecha === hoy) hoyG += imp; });
+  const fin = finDeMes(mk), h = new Date();
+  const quedanD = mesKey() === mk ? fin - h.getDate() + 1 : c.dias;
+  const disp = r2(c.dia - antes - hoyG);
+  const tocaHoy = (c.dia - antes) / quedanD;
+  return { p, ...c, gastado: r2(antes + hoyG), hoyG: r2(hoyG), disp, quedanD, paraHoy: Math.floor(tocaHoy - hoyG), alDia: Math.floor(Math.max(0, disp) / quedanD), pendientes: (p.fijos || []).filter(f => !fijoPagado(f)) };
 }
 
 /* ---------- deudas: fecha de libertad ---------- */
@@ -659,9 +693,22 @@ function vInicio() {
     const c = colchon();
     out += '<div class="card dark"><div class="sub">Empieza ' + MESES[h.getMonth()] + '</div><div class="serif" style="font-size:34px;line-height:1.1">Toca pagaros el <span class="it">sueldo de casa</span></div><div class="small">' + eur(sueldoEsteMes(), false) + (sueldoEsteMes() < sueldo() ? ' (la parte de los días que quedan)' : '') + ' salen del colchón (' + eur(c.saldo, false) + ') para vivir este mes.' + (c.saldo < sueldoEsteMes() ? ' El colchón no llega: quedará en rojo hasta el próximo cobro.' : '') + '</div><button class="btn" data-act="pagarSueldo">Pagar ' + eur(sueldoEsteMes(), false) + '</button></div>';
   } else {
+    const ep = estadoPlan(mk), pSig = planDe(mesSig());
+    if (ep) {
+      const frac = Math.min(1, Math.max(0, ep.gastado / (ep.dia || 1)));
+      const transcurrido = 1 - ep.quedanD / ep.dias;
+      const pill = ep.disp < 0 ? '<span class="pill warn">Os habéis pasado</span>' : frac <= transcurrido + .05 ? '<span class="pill ok">Vais bien</span>' : '<span class="pill warn">Id con calma</span>';
+      out += '<div class="card"><div class="sbb"><div class="sub">Plan de ' + nombreMes(mk) + '</div><button class="link" data-act="plan" data-v="' + mk + '">Cambiar</button></div><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/>' + (frac > 0 ? '<circle cx="84" cy="84" r="72" fill="none" stroke="' + (ep.disp < 0 ? '#C2410C' : '#2F5BFF') + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * frac).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/>' : '') + '</svg><div class="c"><div class="big"' + (ep.paraHoy < 0 ? ' style="color:#C2410C"' : '') + '>' + eur(ep.paraHoy, false).replace(' €', '€') + '</div><div class="small">' + (ep.paraHoy < 0 ? 'os pasasteis hoy' : 'para hoy') + '</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Día a día</div><div style="font-weight:600;font-size:16px">' + eur(ep.disp, false) + ' de ' + eur(ep.dia, false) + '</div></div><div><div class="sub">Quedan</div><div style="font-weight:600;font-size:16px">' + ep.quedanD + (ep.quedanD === 1 ? ' día' : ' días') + '</div></div>' + pill + '</div></div>' +
+        (ep.pendientes.length ? '<div class="sub" style="margin-top:4px">Pagos fijos por pagar</div><div class="list">' + ep.pendientes.map(f => '<button class="li" style="width:100%;text-align:left" data-act="pagarFijo" data-v="' + mk + '" data-id="' + f.id + '"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow">' + esc(f.n) + '</span><span class="amt">' + eur(+f.imp) + '</span><span class="pill">Pagar</span></button>').join('') + '</div>' : '') +
+        '<div class="small">' + (ep.disp < 0 ? 'Os habéis pasado ' + eur(-ep.disp) + '. Lo que queda de mes, mejor solo lo imprescindible.' : 'Si gastáis menos hoy, mañana tocará más. ' + (ep.margen ? 'Además tenéis ' + eur(ep.margen, false) + ' de margen para imprevistos.' : '')) + '</div></div>';
+    } else if (!pSig) {
+      out += '<button class="card" style="width:100%;text-align:left;border:0;cursor:pointer" data-act="plan" data-v="' + (new Date().getDate() >= 20 ? mesSig() : mk) + '"><div class="sub">Plan del mes</div><div class="serif" style="font-size:28px;line-height:1.1">¿Tenéis que <span class="it">estirar un cobro?</span></div><div class="small">Decid cuánto dinero tiene que durar ' + (new Date().getDate() >= 20 ? 'todo ' + nombreMes(mesSig()) : 'lo que queda de ' + nombreMes(mk)) + ' y qué pagos fijos hay. La app os dirá cada día cuánto podéis gastar.</div></button>';
+    }
+    if (pSig && !ep) { const c = cuentasPlan(pSig, mesSig()); out += '<button class="card" style="width:100%;text-align:left;border:0;cursor:pointer" data-act="plan" data-v="' + mesSig() + '"><div class="sub">Plan de ' + nombreMes(mesSig()) + ' · empieza el día 1</div><div class="serif" style="font-size:28px;line-height:1.1">' + eur(c.porDia, false) + ' <span class="it">al día</span></div><div class="small">' + eur(pSig.importe, false) + ' para el mes − ' + eur(c.fijos, false) + ' de pagos fijos' + (c.margen ? ' − ' + eur(c.margen, false) + ' de margen' : '') + ' = ' + eur(c.dia, false) + ' para el día a día.</div></button>'; }
     const sem = semanaDescubrimiento(), est = estimacionMensual();
     const gm = r2(gastosMes(mk).reduce((a, m) => a + m.importe, 0));
-    out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">' + (est.fiable ? 'Al mes, por ahora' : 'Apuntado en ' + est.diasReales + (est.diasReales === 1 ? ' día' : ' días')) + '</div><div style="font-weight:600;font-size:16px">' + (est.fiable ? (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') : eur(est.totalReal, false)) + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
+    if (ep) out += '<div class="card flat" style="padding:14px 18px"><div class="sbb"><div><div class="sub">Descubrimiento · semana ' + sem + ' de ' + S.ajustes.semanas + '</div><div class="small">Seguid apuntando todo: así la app aprende cuánto gastáis de verdad.</div></div></div></div>';
+    else out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">' + (est.fiable ? 'Al mes, por ahora' : 'Apuntado en ' + est.diasReales + (est.diasReales === 1 ? ' día' : ' días')) + '</div><div style="font-weight:600;font-size:16px">' + (est.fiable ? (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') : eur(est.totalReal, false)) + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
   }
   // el dinero de verdad
   out += cartaDinero();
@@ -850,7 +897,7 @@ function vOnboarding() {
 
 /* ---------- hojas (pantallas que se abren encima) ---------- */
 function renderHoja() {
-  const f = { apuntar: hApuntar, mov: hMov, tarro: hTarro, nuevoTarro: hNuevoTarro, deuda: hDeuda, nuevaDeuda: hNuevaDeuda, cuenta: hCuenta, banco: hBanco, traspaso: hTraspaso, tutorial: hTutorial }[UI.hoja];
+  const f = { apuntar: hApuntar, mov: hMov, tarro: hTarro, nuevoTarro: hNuevoTarro, deuda: hDeuda, nuevaDeuda: hNuevaDeuda, cuenta: hCuenta, banco: hBanco, traspaso: hTraspaso, tutorial: hTutorial, plan: hPlan }[UI.hoja];
   if (!f) { $('#capa').innerHTML = ''; return; }
   const y = $('.sheet') ? $('.sheet').scrollTop : 0;
   $('#capa').innerHTML = '<div class="sheet"><div class="main">' + f() + '</div></div>';
@@ -975,6 +1022,36 @@ function hNuevaDeuda() {
   return cab('Apuntar <span class="it">deuda</span>', true) + '<div class="chips">' + [['persona', 'Debemos a alguien'], ['nos', 'Nos deben']].map(x => '<button class="chip' + (d.tipo === x[0] ? ' on' : '') + '" data-act="dTipo" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="fields"><div class="field"><label for="nd-n">' + (d.tipo === 'nos' ? '¿Quién os debe?' : '¿A quién?') + '</label><input id="nd-n" data-d="nombre" value="' + esc(d.nombre || '') + '"></div><div class="field"><label for="nd-i">¿Cuánto?</label><input id="nd-i" inputmode="decimal" data-d="importe" value="' + esc(d.importe || '') + '" placeholder="0 €"></div>' + (d.tipo === 'persona' ? '<div class="field"><label for="nd-c">Cuota al mes (opcional)</label><input id="nd-c" inputmode="decimal" data-d="cuota" value="' + esc(d.cuota || '') + '" placeholder="Sin plazo"></div>' : '') + '<div class="field"><label for="nd-no">Nota (opcional)</label><input id="nd-no" data-d="nota" value="' + esc(d.nota || '') + '" placeholder="' + (d.tipo === 'nos' ? 'Parte del bolo del sábado' : 'Se lo devuelvo mañana') + '"></div></div><button class="btn" data-act="crearDeuda">Guardar</button><div class="small" style="text-align:center">El negativo del banco no va aquí: se apunta como una cuenta con saldo negativo.</div>';
 }
+/* ---------- hoja: plan del mes ---------- */
+const SUG_FIJOS = [['Alquiler', 'casa'], ['Luz', 'casa'], ['Agua', 'casa'], ['Internet y móvil', 'casa'], ['Comida de los animales', 'familia'], ['Transporte al trabajo', 'transporte'], ['Seguro', 'casa'], ['Devolver a un amigo', 'otros']];
+function resumenPlan() {
+  const d = UI.d; const c = cuentasPlan({ importe: num(d.importe), fijos: d.fijos, margen: d.margen, desde: d.desde }, d.mk);
+  if (num(d.importe) <= 0) return 'Pon cuánto dinero tenéis para el mes.';
+  if (c.dia <= 0) return '<b style="color:#C2410C">Los pagos fijos se comen todo el dinero.</b> Os faltan ' + eur(-c.dia) + ' solo para lo fijo.';
+  return eur(num(d.importe), false) + ' − ' + eur(c.fijos, false) + ' fijos' + (c.margen ? ' − ' + eur(c.margen, false) + ' de margen' : '') + ' = <b>' + eur(c.dia, false) + ' para el día a día</b><div class="serif" style="font-size:34px;line-height:1.1;margin-top:6px">' + eur(c.porDia, false) + ' <span class="it">al día</span></div><div class="small">≈ ' + eur(c.porDia * 7, false) + ' a la semana, durante ' + c.dias + ' días.</div>';
+}
+function hPlan() {
+  const d = UI.d, mk = d.mk, actual = mk === mesKey();
+  const nf = d.nf || (d.nf = { n: '', imp: '', cat: 'casa' });
+  return cab('Plan de <span class="it">' + nombreMes(mk) + '</span>') +
+    '<div class="chips">' + [mesKey(), mesSig()].map(k => '<button class="chip' + (k === mk ? ' on' : '') + '" data-act="planMes" data-v="' + k + '">' + (k === mesKey() ? 'Lo que queda de ' : 'Todo ') + nombreMes(k) + '</button>').join('') + '</div>' +
+    '<div class="fields"><div class="field"><label for="pl-imp">¿Con cuánto dinero tenéis que vivir ' + (actual ? 'hasta fin de mes' : 'todo ' + nombreMes(mk)) + '?</label><input id="pl-imp" inputmode="decimal" data-d="importe" value="' + esc(d.importe || '') + '" placeholder="0 €"></div>' +
+    '<div class="small">Lo que de verdad vais a tener para vivir: sin el IVA ni lo de Hacienda, y quitando lo que queráis dedicar a bajar el negativo. Ahora mismo tenéis ' + eur(libre()) + ' sin apartar.</div></div>' +
+    '<h2 style="margin:6px 0 0">Pagos fijos del mes</h2><div class="small">Lo que sí o sí hay que pagar: alquiler, facturas, comida de los animales, lo que debéis… Se apartan primero.</div>' +
+    ((d.fijos || []).length ? '<div class="list">' + d.fijos.map(f => '<div class="li"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow">' + esc(f.n) + (fijoPagado(f) ? ' <span class="small">· pagado</span>' : '') + '</span><span class="amt">' + eur(+f.imp) + '</span><button class="rbtn" style="width:34px;height:34px" aria-label="Quitar ' + esc(f.n) + '" data-act="planQuitar" data-id="' + f.id + '">' + I.x + '</button></div>').join('') + '</div>' : '') +
+    '<div class="chips">' + SUG_FIJOS.filter(x => !(d.fijos || []).some(f => f.n === x[0])).map(x => '<button class="chip" data-act="planSug" data-v="' + x[0] + '|' + x[1] + '">+ ' + x[0] + '</button>').join('') + '</div>' +
+    '<div class="card flat" style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="pl-nn">Concepto</label><input id="pl-nn" data-nf="n" value="' + esc(nf.n) + '" placeholder="Alquiler"></div><div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="pl-ni">Importe</label><input id="pl-ni" inputmode="decimal" data-nf="imp" value="' + esc(nf.imp) + '" placeholder="0 €"></div><div class="field" style="flex:1"><label for="pl-nc">Categoría</label><select id="pl-nc" data-nf="cat">' + CATS.map(c => '<option value="' + c.id + '"' + (c.id === nf.cat ? ' selected' : '') + '>' + c.n + '</option>').join('') + '</select></div></div><button class="btn line" data-act="planAnadir">Añadir pago fijo</button></div>' +
+    '<div class="field" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><label for="pl-mg" style="font-size:15px;color:#15151A;font-weight:600">Dejar un 10 % de margen<span style="display:block;font-size:12px;font-weight:400;color:#6B6A72">Para imprevistos. Si no hace falta, os sobra al final.</span></label><button id="pl-mg" class="sw' + (d.margen ? ' on' : '') + '" role="switch" aria-checked="' + !!d.margen + '" aria-label="Dejar un 10 % de margen" data-act="planMargen"></button></div>' +
+    '<div class="card dark" id="plan-res" style="font-size:14px">' + resumenPlan() + '</div>' +
+    '<button class="btn" data-act="planGuardar">Guardar el plan</button>' + (planDe(mk) ? '<button class="btn line" data-act="planBorrar">Borrar el plan</button>' : '');
+}
+function abrirPlan(mk) {
+  const p = planDe(mk);
+  if (p) return abrir('plan', { mk, importe: String(p.importe).replace('.', ','), fijos: JSON.parse(JSON.stringify(p.fijos || [])), margen: !!p.margen, desde: p.desde });
+  const fijos = recurrentes().map(g => ({ id: uid(), n: g.nota || catDe(g.cat).n, imp: g.importe, cat: g.cat }));
+  abrir('plan', { mk, importe: '', fijos, margen: true });
+}
+
 /* ---------- tutorial ---------- */
 const TUTO = [
   { t: 'Bote en <span class="it">2 minutos</span>', x: 'Bote es vuestro bote común: apuntáis lo que entra y lo que sale, y la app lo reparte en tarros para que viváis tranquilos aunque los bolos vayan a rachas.', v: () => '<div style="display:flex;justify-content:center">' + logo(120) + '</div>' },
@@ -1208,6 +1285,21 @@ document.addEventListener('click', e => {
     case 'nuevoTarro': abrir('nuevoTarro', {}); break;
     case 'deuda': abrir('deuda', { id }); break;
     case 'nuevaDeuda': abrir('nuevaDeuda', {}); break;
+    case 'plan': abrirPlan(v || mesKey()); break;
+    case 'planMes': { const q = planDe(v); if (q) abrirPlan(v); else { d.mk = v; d.desde = undefined; renderHoja(); } break; }
+    case 'planMargen': d.margen = !d.margen; renderHoja(); break;
+    case 'planQuitar': d.fijos = (d.fijos || []).filter(f => f.id !== id); renderHoja(); break;
+    case 'planSug': { const [n, cat] = v.split('|'); d.nf = { n, imp: '', cat }; renderHoja(); const el = $('#pl-ni'); if (el) el.focus(); break; }
+    case 'planAnadir': { const n = (d.nf.n || '').trim(), imp = r2(num(d.nf.imp)); if (!n || imp <= 0) { toast('Pon el concepto y el importe'); break; } d.fijos = (d.fijos || []).concat({ id: uid(), n, imp, cat: d.nf.cat || 'casa' }); d.nf = null; renderHoja(); break; }
+    case 'planGuardar': {
+      const imp = r2(num(d.importe)); if (imp <= 0) { toast('Pon cuánto dinero tenéis'); break; }
+      const viejo = (S.planes || {})[d.mk];
+      const desde = d.mk === mesKey() ? (viejo && !viejo.borrado && viejo.desde) || hoyISO() : d.mk + '-01';
+      S.planes[d.mk] = { importe: imp, fijos: d.fijos || [], margen: !!d.margen, desde, mod: Date.now() };
+      guardar(); cerrar(); toast('Plan guardado'); break;
+    }
+    case 'planBorrar': if (confirm('¿Borrar el plan de ' + nombreMes(d.mk) + '?')) { S.planes[d.mk] = { borrado: true, mod: Date.now() }; guardar(); cerrar(); toast('Plan borrado'); } break;
+    case 'pagarFijo': { const p = planDe(v), f = p && p.fijos.find(x => x.id === id); if (!f) break; abrir('apuntar', { txt: String(f.imp).replace('.', ','), cat: f.cat, nota: f.n, fijo: true, planFijo: { mk: v, id: f.id }, mas: true }); break; }
     case 'pagarSueldo': pagarSueldo(); toast('Sueldo de casa pagado. ¡A vivir tranquilos!'); render(); break;
     case 'fijarSueldo': S.ajustes.sueldo = +v; S.ajustes.mod = Date.now(); guardar(); if (confirm('Sueldo de casa: ' + eur(+v) + ' al mes. ¿Os pagáis ya ' + eur(sueldoEsteMes()) + ' para lo que queda de este mes?')) pagarSueldo(); render(); break;
     case 'idea': { const h = new Date(); h.setDate(h.getDate() + (b.dataset.r === 'luego' ? 14 : 60)); S.ideas[id] = { r: b.dataset.r, hasta: hoyISO(h) }; guardar(); render(); break; }
@@ -1287,10 +1379,13 @@ document.addEventListener('input', e => {
     if (el.dataset.d === 'rebosa') { const s = el.closest('.card').querySelector('.small'); if (s) s.textContent = el.value + ' % de lo que sobre cuando el colchón esté lleno'; }
   }
   if (el.dataset.ob !== undefined) UI.d.ob[el.dataset.ob] = el.value;
+  if (el.dataset.nf !== undefined) { UI.d.nf = UI.d.nf || {}; UI.d.nf[el.dataset.nf] = el.value; }
+  if (UI.hoja === 'plan' && el.dataset.d === 'importe') { const r = $('#plan-res'); if (r) r.innerHTML = resumenPlan(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.act === 'movCta') { const m = S.movs.find(x => x.id === el.dataset.id); if (m && m.cuenta !== el.value) { m.cuenta = el.value; m.mod = Date.now(); recalcular(); guardar(); toast('Ahora sale de ' + nombreCta(el.value)); renderHoja(); render(); } return; }
+  if (el.dataset.nf !== undefined) { UI.d.nf = UI.d.nf || {}; UI.d.nf[el.dataset.nf] = el.value; }
   if (el.dataset.d !== undefined) { UI.d[el.dataset.d] = el.value; if (['fecha', 'objetivo', 'tarro', 'dImp', 'desde', 'hacia'].includes(el.dataset.d) && ['nuevoTarro', 'apuntar', 'traspaso'].includes(UI.hoja)) renderHoja(); }
   if (el.dataset.aj !== undefined) {
     const k = el.dataset.aj; const a = S.ajustes;
@@ -1324,7 +1419,10 @@ function guardarApunte() {
   if (d.editId) { S.movs = S.movs.filter(m => m.id !== d.editId); S.borr.movs.push(d.editId); }
   if (d.modo === 'gasto') {
     if (!d.cat) return;
-    guardarGasto({ id: uid(), t: 'gasto', fecha: d.fecha, importe: imp, cat: d.cat, para: d.cat === 'familia' ? (d.para || '') : '', quien: d.quien, cuenta: d.cuenta, tarro: d.tarro || '', nota: (d.nota || '').trim(), fijo: !!d.fijo, puntual: !!d.puntual });
+    const gid = uid();
+    if (d.planFijo) { const p = planDe(d.planFijo.mk), f = p && p.fijos.find(x => x.id === d.planFijo.id); if (f) { f.mov = gid; p.mod = Date.now(); } }
+    if (d.editId) Object.values(S.planes || {}).forEach(p => (p.fijos || []).forEach(f => { if (f.mov === d.editId) { f.mov = gid; p.mod = Date.now(); } }));
+    guardarGasto({ id: gid, t: 'gasto', fecha: d.fecha, importe: imp, cat: d.cat, para: d.cat === 'familia' ? (d.para || '') : '', quien: d.quien, cuenta: d.cuenta, tarro: d.tarro || '', nota: (d.nota || '').trim(), fijo: !!d.fijo, puntual: !!d.puntual });
     toast(d.editId ? 'Gasto corregido' : 'Gasto apuntado');
   } else {
     guardarCobro({ id: uid(), t: 'cobro', fecha: d.fecha, base: imp, tipo: d.tipo, ret: d.ret !== false, cuenta: d.cuenta, paraDeuda: paraDeudaDe(d), dModo: d.dModo || 'normal', dImp: d.dImp || '', quien: d.quien, nota: (d.nota || '').trim() });
