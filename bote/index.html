@@ -127,7 +127,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -1036,7 +1036,7 @@ function hPlan() {
   return cab('Plan de <span class="it">' + nombreMes(mk) + '</span>') +
     '<div class="chips">' + [mesKey(), mesSig()].map(k => '<button class="chip' + (k === mk ? ' on' : '') + '" data-act="planMes" data-v="' + k + '">' + (k === mesKey() ? 'Lo que queda de ' : 'Todo ') + nombreMes(k) + '</button>').join('') + '</div>' +
     '<div class="fields"><div class="field"><label for="pl-imp">¿Con cuánto dinero tenéis que vivir ' + (actual ? 'hasta fin de mes' : 'todo ' + nombreMes(mk)) + '?</label><input id="pl-imp" inputmode="decimal" data-d="importe" value="' + esc(d.importe || '') + '" placeholder="0 €"></div>' +
-    '<div class="small">Lo que de verdad vais a tener para vivir: sin el IVA ni lo de Hacienda, y quitando lo que queráis dedicar a bajar el negativo. Ahora mismo tenéis ' + eur(libre()) + ' sin apartar.</div></div>' +
+    '<div class="small">Lo que de verdad vais a tener para vivir. Si ya habéis apuntado el cobro, lo de Hacienda ya está apartado en su tarro y no entra aquí. Quitad también lo que queráis dedicar a bajar el negativo.</div>' + (libre() > 0 ? '<button class="btn line" data-act="planLibre">Usar lo que tenéis sin apartar: ' + eur(libre()) + '</button>' : '') + '</div>' +
     '<h2 style="margin:6px 0 0">Pagos fijos del mes</h2><div class="small">Lo que sí o sí hay que pagar: alquiler, facturas, comida de los animales, lo que debéis… Se apartan primero.</div>' +
     ((d.fijos || []).length ? '<div class="list">' + d.fijos.map(f => '<div class="li"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow">' + esc(f.n) + (fijoPagado(f) ? ' <span class="small">· pagado</span>' : '') + '</span><span class="amt">' + eur(+f.imp) + '</span><button class="rbtn" style="width:34px;height:34px" aria-label="Quitar ' + esc(f.n) + '" data-act="planQuitar" data-id="' + f.id + '">' + I.x + '</button></div>').join('') + '</div>' : '') +
     '<div class="chips">' + SUG_FIJOS.filter(x => !(d.fijos || []).some(f => f.n === x[0])).map(x => '<button class="chip" data-act="planSug" data-v="' + x[0] + '|' + x[1] + '">+ ' + x[0] + '</button>').join('') + '</div>' +
@@ -1287,6 +1287,7 @@ document.addEventListener('click', e => {
     case 'nuevaDeuda': abrir('nuevaDeuda', {}); break;
     case 'plan': abrirPlan(v || mesKey()); break;
     case 'planMes': { const q = planDe(v); if (q) abrirPlan(v); else { d.mk = v; d.desde = undefined; renderHoja(); } break; }
+    case 'planLibre': d.importe = String(r2(libre())).replace('.', ','); renderHoja(); break;
     case 'planMargen': d.margen = !d.margen; renderHoja(); break;
     case 'planQuitar': d.fijos = (d.fijos || []).filter(f => f.id !== id); renderHoja(); break;
     case 'planSug': { const [n, cat] = v.split('|'); d.nf = { n, imp: '', cat }; renderHoja(); const el = $('#pl-ni'); if (el) el.focus(); break; }
