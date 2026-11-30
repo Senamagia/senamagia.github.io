@@ -127,7 +127,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.3.4';
+const VERSION = '1.3.5';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -299,16 +299,17 @@ const enDescubrimiento = () => !sueldo();
 function estimacionMensual() {
   // Gasto al mes por categoría según lo apuntado desde el principio (mínimo 7 días de ventana).
   const dias = Math.max(7, diasEntre(S.creado, hoyISO()) + 1);
-  const por = {}; let total = 0;
-  gastos().filter(m => m.fecha >= S.creado).forEach(m => { por[m.cat] = (por[m.cat] || 0) + m.importe; });
+  const por = {}, real = {}; let total = 0;
+  const desde = gastos().filter(m => m.fecha >= S.creado);
+  desde.forEach(m => { real[m.cat] = (real[m.cat] || 0) + m.importe; if (!m.fijo && !m.puntual) por[m.cat] = (por[m.cat] || 0) + m.importe; });
   const fijos = recurrentes();
   const res = CATS.map(c => {
     const fij = fijos.filter(f => f.cat === c.id).reduce((a, f) => a + f.importe, 0);
-    const variable = (por[c.id] || 0) - gastos().filter(m => m.fijo && m.cat === c.id && m.fecha >= S.creado).reduce((a, m) => a + m.importe, 0);
-    const mes = r2(fij + Math.max(0, variable) * 30.44 / dias);
-    total += mes; return { ...c, mes };
-  }).filter(x => x.mes > 0).sort((a, b) => b.mes - a.mes);
-  return { cats: res, total: r2(total), dias };
+    const mes = r2(fij + (por[c.id] || 0) * 30.44 / dias);
+    total += mes; return { ...c, mes, real: r2(real[c.id] || 0) };
+  }).filter(x => x.real > 0 || x.mes > 0).sort((a, b) => b.real - a.real);
+  const diasReales = diasEntre(S.creado, hoyISO()) + 1;
+  return { cats: res, total: r2(total), dias, diasReales, fiable: diasReales >= 14, totalReal: r2(desde.reduce((a, m) => a + m.importe, 0)) };
 }
 function recurrentes() {
   // Gastos marcados como fijos: se cuenta el último de cada concepto.
@@ -525,7 +526,7 @@ function proximoIVA() {
   for (const [yy, mm, dd, tri] of fechas) { const f = new Date(yy, mm, dd); if (f >= new Date(h.getFullYear(), h.getMonth(), h.getDate())) return { f, tri, dias: Math.round((f - h) / 86400000) }; }
 }
 function ideas() {
-  const out = []; const est = estimacionMensual(); const cm = Object.fromEntries(est.cats.map(c => [c.id, c.mes]));
+  const out = []; const est = estimacionMensual(); const cm = est.fiable ? Object.fromEntries(est.cats.map(c => [c.id, c.mes])) : {};
   const sem = semanaDescubrimiento(); const desc = enDescubrimiento();
   const banco = bancoDeuda();
   if (banco) out.push({ id: 'banco', tag: 'Deudas', col: 'warn', ahorro: 0, txt: banco.nombre + ' está en ' + eur(-banco.pendiente) + '. Salir del negativo es prioridad porque cobra intereses, pero lo que ingreséis ahí se lo queda el banco. Mejor: cobrad en efectivo u otra cuenta y en cada cobro elegid cuánto le mandáis.' });
@@ -660,7 +661,7 @@ function vInicio() {
   } else {
     const sem = semanaDescubrimiento(), est = estimacionMensual();
     const gm = r2(gastosMes(mk).reduce((a, m) => a + m.importe, 0));
-    out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">Al mes, por ahora</div><div style="font-weight:600;font-size:16px">' + (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
+    out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">' + (est.fiable ? 'Al mes, por ahora' : 'Apuntado en ' + est.diasReales + (est.diasReales === 1 ? ' día' : ' días')) + '</div><div style="font-weight:600;font-size:16px">' + (est.fiable ? (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') : eur(est.totalReal, false)) + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
   }
   // el dinero de verdad
   out += cartaDinero();
@@ -725,17 +726,19 @@ function vGastos() {
     ((S.cierres || {})[rmk] ? '<div class="small">Al cerrar el mes, ' + (S.cierres[rmk] > 0 ? 'sobraron ' + eur(S.cierres[rmk]) + ' del sueldo de casa y volvieron al colchón.' : 'faltaron ' + eur(-S.cierres[rmk]) + ' y salieron del colchón.') + '</div>' : '') + '</div>';
   if (!est.cats.length) out += '<div class="empty">Cuando apuntéis gastos, aquí veréis en qué se os va el dinero cada mes.</div>';
   else {
-    out += '<div class="bar">' + est.cats.map(c => '<div style="flex:' + c.mes + ';background:' + c.c + '"></div>').join('') + '</div>';
+    out += '<div class="sbb"><h2>Lo que habéis apuntado</h2><span class="sub">' + est.diasReales + (est.diasReales === 1 ? ' día' : ' días') + ' · ' + eur(est.totalReal, false) + '</span></div>';
+    out += '<div class="bar">' + est.cats.map(c => '<div style="flex:' + c.real + ';background:' + c.c + '"></div>').join('') + '</div>';
     const fam = {}; gastos().filter(m => m.cat === 'familia' && m.fecha >= S.creado).forEach(m => { const k = m.para || 'Todos'; fam[k] = (fam[k] || 0) + m.importe; });
     const famTot = Object.values(fam).reduce((a, b) => a + b, 0);
-    out += '<div class="list">' + est.cats.map(c => '<div class="li" style="flex-wrap:wrap"><span class="dot" style="background:' + c.c + '"></span><span class="grow" style="font-size:15px">' + c.n + '</span><span class="amt">' + eur(c.mes, false) + '</span>' + (c.id === 'familia' && famTot ? '<div class="small" style="width:100%;padding-left:24px">' + Object.entries(fam).map(([k, v]) => esc(k) + ' ' + Math.round(v / famTot * 100) + ' %').join(' · ') + '</div>' : '') + '</div>').join('') + '</div>';
-    out += '<div class="small" style="text-align:center">Los gastos que marcáis como «se repite cada mes» cuentan enteros; el resto se calcula con los ' + est.dias + ' días apuntados.</div>';
+    out += '<div class="list">' + est.cats.map(c => '<div class="li" style="flex-wrap:wrap"><span class="dot" style="background:' + c.c + '"></span><div class="grow"><div style="font-size:15px">' + c.n + '</div>' + (est.fiable ? '<div class="small">' + (c.mes > 0 ? '≈ ' + eur(c.mes, false) + ' al mes' : 'gasto puntual') + '</div>' : '') + '</div><span class="amt">' + eur(c.real) + '</span>' + (c.id === 'familia' && famTot ? '<div class="small" style="width:100%;padding-left:24px">' + Object.entries(fam).map(([k, v]) => esc(k) + ' ' + eur(v)).join(' · ') + '</div>' : '') + '</div>').join('') + '</div>';
+    out += '<div class="small" style="text-align:center">' + (est.fiable ? 'Al lado de cada categoría, lo que sería en un mes entero. Los gastos fijos cuentan una vez al mes y los puntuales no se multiplican.' : 'Cuando llevéis 2 semanas apuntando (faltan ' + (14 - est.diasReales) + ' días), la app calculará cuánto es cada cosa al mes. Antes no sería fiable.') + '</div>';
   }
   const fijos = recurrentes();
   if (fijos.length) out += '<h2>Gastos fijos</h2><div class="list">' + fijos.map(f => '<div class="li"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow" style="font-size:14px">' + esc(f.nota || catDe(f.cat).n) + '</span><span class="amt" style="font-size:20px">' + eur(f.importe, false) + '</span></div>').join('') + '</div>';
   if (enDescubrimiento()) {
     const prop = Math.ceil(est.total / 10) * 10;
-    out += '<div class="card dark"><div class="sub">Vuestro sueldo de casa, por ahora</div><div class="serif" style="font-size:40px;line-height:1.05">' + (est.total ? eur(Math.floor(est.total * .95 / 10) * 10, false).replace(' €', '') + ' – <span class="it">' + eur(Math.ceil(est.total * 1.05 / 10) * 10, false) + '</span>' : '<span class="it">apuntad gastos</span>') + '</div><div class="small">' + (semanaDescubrimiento() >= S.ajustes.semanas ? 'Ya podéis fijarlo.' : 'Se afina cada semana. Lo ideal es esperar a la semana ' + S.ajustes.semanas + '.') + '</div>' + (est.total ? '<button class="btn" data-act="fijarSueldo" data-v="' + prop + '">Fijar en ' + eur(prop, false) + '</button>' : '') + '</div>';
+    if (!est.fiable) out += '<div class="card dark"><div class="sub">Vuestro sueldo de casa</div><div class="serif" style="font-size:30px;line-height:1.1">Lo calculamos <span class="it">en ' + (14 - est.diasReales) + ' días</span></div><div class="small">Seguid apuntando todo. Con 2 semanas de datos la app os propondrá una cifra, y se irá afinando hasta la semana ' + S.ajustes.semanas + '.</div></div>';
+    else out += '<div class="card dark"><div class="sub">Vuestro sueldo de casa, por ahora</div><div class="serif" style="font-size:40px;line-height:1.05">' + (est.total ? eur(Math.floor(est.total * .95 / 10) * 10, false).replace(' €', '') + ' – <span class="it">' + eur(Math.ceil(est.total * 1.05 / 10) * 10, false) + '</span>' : '<span class="it">apuntad gastos</span>') + '</div><div class="small">' + (semanaDescubrimiento() >= S.ajustes.semanas ? 'Ya podéis fijarlo.' : 'Se afina cada semana. Lo ideal es esperar a la semana ' + S.ajustes.semanas + '.') + '</div>' + (est.total ? '<button class="btn" data-act="fijarSueldo" data-v="' + prop + '">Fijar en ' + eur(prop, false) + '</button>' : '') + '</div>';
   } else {
     out += '<div class="card dark"><div class="sbb"><div class="sub">Sueldo de casa</div><div class="serif" style="font-size:30px">' + eur(sueldo(), false) + '</div></div><div class="small">Según lo apuntado, ahora gastáis ≈ ' + eur(Math.round(est.total), false) + ' al mes.' + (est.total > sueldo() * 1.05 ? ' Es más que vuestro sueldo de casa: o gastáis menos, o subidlo en Ajustes.' : '') + '</div></div>';
   }
@@ -878,7 +881,7 @@ function hApuntarIn() {
     out += cuentasHtml('¿Con qué pagaste?');
     if (cta && cta.tipo !== 'efectivo' && imp > 0 && r2(cta.saldo - imp) < 0) out += '<div class="small" style="color:#8A3A12">' + esc(cta.nombre) + (cta.saldo < 0 ? ' ya está en negativo: este gasto aumenta la deuda con el banco hasta ' : ' se queda en negativo: debéis al banco ') + eur(-(cta.saldo - imp)) + '.</div>';
     if (cta && cta.tipo === 'efectivo' && imp > 0 && r2(cta.saldo - imp) < 0) out += '<div class="small" style="color:#8A3A12">En ' + esc(cta.nombre) + ' solo hay ' + eur(cta.saldo) + ' según lo apuntado. Revisa el saldo del efectivo en «Cuentas».</div>';
-    out += '<details' + (d.mas ? ' open' : '') + ' data-act="masTog"><summary style="font-size:13px;font-weight:600;color:#2F5BFF;cursor:pointer;padding:4px 0">Más opciones</summary><div class="fields" style="margin-top:8px"><div class="field"><label for="ap-nota">Nota (opcional)</label><input id="ap-nota" data-d="nota" value="' + esc(d.nota || '') + '" placeholder="Pienso, alquiler, gasolina…"></div><div class="field"><label for="ap-fecha">Fecha</label><input id="ap-fecha" type="date" data-d="fecha" value="' + d.fecha + '"></div><div class="field"><label for="ap-tarro">¿Lo pagáis con dinero de algún tarro?</label><select id="ap-tarro" data-d="tarro"><option value="">No, del día a día</option>' + S.tarros.map(t => '<option value="' + t.id + '"' + (d.tarro === t.id ? ' selected' : '') + '>Del tarro ' + esc(t.nombre) + ' (' + eur(t.saldo, false) + ')</option>').join('') + '</select></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><label for="ap-fijo" style="font-size:15px;color:#15151A;font-weight:600">Se repite cada mes</label><button id="ap-fijo" class="sw' + (d.fijo ? ' on' : '') + '" role="switch" aria-checked="' + !!d.fijo + '" aria-label="Se repite cada mes" data-act="fijo"></button></div></div></details>';
+    out += '<details' + (d.mas ? ' open' : '') + ' data-act="masTog"><summary style="font-size:13px;font-weight:600;color:#2F5BFF;cursor:pointer;padding:4px 0">Más opciones</summary><div class="fields" style="margin-top:8px"><div class="field"><label for="ap-nota">Nota (opcional)</label><input id="ap-nota" data-d="nota" value="' + esc(d.nota || '') + '" placeholder="Pienso, alquiler, gasolina…"></div><div class="field"><label for="ap-fecha">Fecha</label><input id="ap-fecha" type="date" data-d="fecha" value="' + d.fecha + '"></div><div class="field"><label for="ap-tarro">¿Lo pagáis con dinero de algún tarro?</label><select id="ap-tarro" data-d="tarro"><option value="">No, del día a día</option>' + S.tarros.map(t => '<option value="' + t.id + '"' + (d.tarro === t.id ? ' selected' : '') + '>Del tarro ' + esc(t.nombre) + ' (' + eur(t.saldo, false) + ')</option>').join('') + '</select></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><label for="ap-fijo" style="font-size:15px;color:#15151A;font-weight:600">Se repite cada mes</label><button id="ap-fijo" class="sw' + (d.fijo ? ' on' : '') + '" role="switch" aria-checked="' + !!d.fijo + '" aria-label="Se repite cada mes" data-act="fijo"></button></div><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><label for="ap-punt" style="font-size:15px;color:#15151A;font-weight:600">Es algo puntual<span style="display:block;font-size:12px;font-weight:400;color:#6B6A72">Veterinario, un regalo, una reparación… No cuenta al calcular el mes.</span></label><button id="ap-punt" class="sw' + (d.puntual ? ' on' : '') + '" role="switch" aria-checked="' + !!d.puntual + '" aria-label="Es algo puntual" data-act="puntual"></button></div></div></details>';
   } else {
     out += '<div class="chips">' + [['factura', 'Factura'], ['coope', 'Cooperativa'], ['otro', 'Otro / en mano']].map(x => '<button class="chip' + (d.tipo === x[0] ? ' on' : '') + '" data-act="tipo" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + quien;
     if (d.tipo === 'factura') out += '<div class="fields"><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between"><label for="ap-ret" style="font-size:15px;color:#15151A;font-weight:600">El cliente me retiene IRPF</label><button id="ap-ret" class="sw' + (d.ret !== false ? ' on' : '') + '" role="switch" aria-checked="' + (d.ret !== false) + '" aria-label="El cliente me retiene IRPF" data-act="ret"></button></div></div>';
@@ -911,7 +914,7 @@ function hMov() {
   const L = (a, b) => '<div class="li"><span class="grow">' + a + '</span><b>' + b + '</b></div>';
   let det = '';
   const selCta = (txt) => '<div class="field"><label for="mv-cta">' + txt + '</label><select id="mv-cta" data-act="movCta" data-id="' + m.id + '">' + S.cuentas.map(c => '<option value="' + c.id + '"' + (m.cuenta === c.id ? ' selected' : '') + '>' + esc(c.nombre) + ' (' + eur(c.saldo, false) + ')</option>').join('') + '</select></div>';
-  const cambiar = (m.t === 'gasto' || m.t === 'pagoDeuda') ? '<h2 style="font-size:13px">¿Os equivocasteis?</h2><div class="fields">' + selCta(m.t === 'gasto' ? 'Pagado con' : 'Pagado con') + (m.t === 'gasto' ? '<div class="field"><label>Pagado por</label><div class="chips">' + S.ajustes.nombres.map(n => '<button class="chip' + (m.quien === n ? ' on' : '') + '" style="background:' + (m.quien === n ? '#15151A' : '#EEEDE8') + '" data-act="movQuien" data-id="' + m.id + '" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>' : '') + '</div><div class="small">Al cambiarlo, el dinero se mueve solo a la cuenta correcta.</div>' : '';
+  const cambiar = (m.t === 'gasto' || m.t === 'pagoDeuda') ? '<h2 style="font-size:13px">¿Os equivocasteis?</h2><div class="fields">' + selCta(m.t === 'gasto' ? 'Pagado con' : 'Pagado con') + (m.t === 'gasto' ? '<div class="field"><label>Pagado por</label><div class="chips">' + S.ajustes.nombres.map(n => '<button class="chip' + (m.quien === n ? ' on' : '') + '" style="background:' + (m.quien === n ? '#15151A' : '#EEEDE8') + '" data-act="movQuien" data-id="' + m.id + '" data-v="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>' : '') + (m.t === 'gasto' ? '<div class="field" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><label for="mv-punt" style="font-size:15px;color:#15151A;font-weight:600">Es algo puntual<span style="display:block;font-size:12px;font-weight:400;color:#6B6A72">No cuenta al calcular cuánto gastáis al mes</span></label><button id="mv-punt" class="sw' + (m.puntual ? ' on' : '') + '" role="switch" aria-checked="' + !!m.puntual + '" aria-label="Es algo puntual" data-act="movPuntual" data-id="' + m.id + '"></button></div>' : '') + '</div><div class="small">Al cambiarlo, el dinero se mueve solo a la cuenta correcta.</div>' : '';
   if (m.t === 'gasto') det = L('Categoría', catDe(m.cat).n + (m.para ? ' · ' + esc(m.para) : '')) + L('Pagado con', esc(nombreCta(m.cuenta))) + (tarroDe(m) ? L('Del tarro', esc((tarro(tarroDe(m)) || {}).nombre || '')) : '') + (m.fijo ? L('Se repite cada mes', 'Sí') : '');
   if (m.t === 'cobro') det = L('Entró en', esc(nombreCta(m.cuenta))) + (m.tipo === 'factura' ? L('Base', eur(m.base)) + L('IVA / IRPF', eur(m.iva) + ' / ' + (m.ret === false ? 'sin retención' : eur(-m.irpf))) : '') + (m.partes || []).map(p => L('→ ' + esc(nombreParte(p)), eur(p.importe))).join('');
   if (m.t === 'traspaso') det = L('De', esc(nombreCta(m.desde))) + L('A', esc(nombreCta(m.hacia)));
@@ -1192,7 +1195,7 @@ document.addEventListener('click', e => {
     case 'editarMov': {
       const m = S.movs.find(x => x.id === id); if (!m) break;
       const txt = String(m.t === 'cobro' ? m.base : m.importe).replace('.', ',');
-      abrir('apuntar', m.t === 'cobro' ? { editId: m.id, modo: 'cobro', txt, tipo: m.tipo, ret: m.ret !== false, cuenta: m.cuenta, ctaTocada: true, dModo: m.dModo || 'normal', dImp: m.dImp || '', quien: m.quien, nota: m.nota, fecha: m.fecha } : { editId: m.id, modo: 'gasto', txt, cat: m.cat, para: m.para, quien: m.quien, cuenta: m.cuenta, ctaTocada: true, tarro: tarroDe(m), nota: m.nota, fecha: m.fecha, fijo: m.fijo, mas: !!(tarroDe(m) || m.nota) });
+      abrir('apuntar', m.t === 'cobro' ? { editId: m.id, modo: 'cobro', txt, tipo: m.tipo, ret: m.ret !== false, cuenta: m.cuenta, ctaTocada: true, dModo: m.dModo || 'normal', dImp: m.dImp || '', quien: m.quien, nota: m.nota, fecha: m.fecha } : { editId: m.id, modo: 'gasto', txt, cat: m.cat, para: m.para, quien: m.quien, cuenta: m.cuenta, ctaTocada: true, tarro: tarroDe(m), nota: m.nota, fecha: m.fecha, fijo: m.fijo, puntual: m.puntual, mas: !!(tarroDe(m) || m.nota || m.puntual) });
       break;
     }
     case 'sinNube': try { localStorage.setItem('bote-sin-nube', '1'); } catch (e) {} render(); break;
@@ -1222,7 +1225,9 @@ document.addEventListener('click', e => {
     case 'para': d.para = v; renderHoja(); break;
     case 'quien': d.quien = v; if (!d.ctaTocada) d.cuenta = cuentaDef(v); renderHoja(); break;
     case 'tipo': d.tipo = v; renderHoja(); break;
-    case 'fijo': d.fijo = !d.fijo; renderHoja(); break;
+    case 'fijo': d.fijo = !d.fijo; if (d.fijo) d.puntual = false; renderHoja(); break;
+    case 'puntual': d.puntual = !d.puntual; if (d.puntual) d.fijo = false; renderHoja(); break;
+    case 'movPuntual': { const m = S.movs.find(x => x.id === id); if (m) { m.puntual = !m.puntual; if (m.puntual) m.fijo = false; m.mod = Date.now(); guardar(); toast(m.puntual ? 'Marcado como puntual' : 'Ya no es puntual'); renderHoja(); render(); } break; }
     case 'tecla': {
       let t = d.txt || '';
       if (v === '⌫') t = t.slice(0, -1);
@@ -1319,7 +1324,7 @@ function guardarApunte() {
   if (d.editId) { S.movs = S.movs.filter(m => m.id !== d.editId); S.borr.movs.push(d.editId); }
   if (d.modo === 'gasto') {
     if (!d.cat) return;
-    guardarGasto({ id: uid(), t: 'gasto', fecha: d.fecha, importe: imp, cat: d.cat, para: d.cat === 'familia' ? (d.para || '') : '', quien: d.quien, cuenta: d.cuenta, tarro: d.tarro || '', nota: (d.nota || '').trim(), fijo: !!d.fijo });
+    guardarGasto({ id: uid(), t: 'gasto', fecha: d.fecha, importe: imp, cat: d.cat, para: d.cat === 'familia' ? (d.para || '') : '', quien: d.quien, cuenta: d.cuenta, tarro: d.tarro || '', nota: (d.nota || '').trim(), fijo: !!d.fijo, puntual: !!d.puntual });
     toast(d.editId ? 'Gasto corregido' : 'Gasto apuntado');
   } else {
     guardarCobro({ id: uid(), t: 'cobro', fecha: d.fecha, base: imp, tipo: d.tipo, ret: d.ret !== false, cuenta: d.cuenta, paraDeuda: paraDeudaDe(d), dModo: d.dModo || 'normal', dImp: d.dImp || '', quien: d.quien, nota: (d.nota || '').trim() });
