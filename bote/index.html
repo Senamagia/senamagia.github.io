@@ -70,6 +70,10 @@ h2{margin:0;font-size:16px;font-weight:600}
 .av{width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none}
 /* Tarros */
 .jars{display:flex;gap:10px}
+.casillas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.casillas button{aspect-ratio:1;border:0;border-radius:8px;background:#fff;font:600 11px/1 inherit;color:#15151A;padding:0;box-shadow:0 1px 3px rgba(21,21,26,.08)}
+.casillas button.on{color:rgba(21,21,26,.45);text-decoration:line-through;box-shadow:none}
+.casillas button.sug{outline:2px solid #2F5BFF;outline-offset:1px}
 .jar{display:block;width:100%;flex:1;position:relative;overflow:hidden;background:#fff;border-radius:22px 22px 30px 30px;box-shadow:0 8px 24px rgba(21,21,26,.06);text-align:left}
 .jar .liq{position:absolute;left:0;right:0;bottom:0;transition:height .6s ease}
 .jar .liq::before{content:"";position:absolute;left:-10%;right:-10%;top:-6px;height:12px;border-radius:50%;background:inherit}
@@ -127,7 +131,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.4.1';
+const VERSION = '1.5.0';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -448,6 +452,20 @@ function pagarSueldo() {
 function mover(desde, hacia, imp, nota) {
   imp = r2(imp); if (imp <= 0) return;
   nuevoMov({ t: 'mueve', fecha: hoyISO(), desde, hacia, importe: imp, nota: nota || '', mes: mesKey() });
+}
+/* ---------- reto de las casillas ---------- */
+const totalReto = r => r2(r.n * (r.n + 1) / 2 * r.mult);
+function casillasHechas(t) { const o = {}; S.movs.forEach(m => { if (m.t === 'mueve' && m.hacia === t.id && m.casilla) o[m.casilla] = m.id; }); return o; }
+function sugerenciaReto(t, salto) {
+  const r = t.reto, hechas = casillasHechas(t);
+  const pend = []; for (let i = 1; i <= r.n; i++) if (!hechas[i]) pend.push(i);
+  if (!pend.length) return null;
+  // Algo asumible: hasta 10 casillas de valor, o un 5 % de lo que hay sin apartar si es más.
+  const tope = Math.max(10 * r.mult, libre() * .05);
+  const caben = pend.filter(i => i * r.mult <= tope);
+  const lista = caben.length ? caben : pend.slice(0, 5);
+  let h = 0; (hoyISO() + t.id).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
+  return lista[(h + (salto || 0)) % lista.length];
 }
 // Mover dinero real entre cuentas (ingresar efectivo, pasar a otra cuenta…).
 function traspasar(desde, hacia, imp, nota) {
@@ -975,6 +993,15 @@ function hTarro() {
   let out = cab(esc(t.nombre));
   out += '<div class="row" style="gap:16px;align-items:flex-end"><div style="width:120px;flex:none">' + jar(t, true).replace('data-act="tarro"', 'data-act=""') + '</div><div><div class="serif" style="font-size:44px;line-height:1">' + eur(t.saldo) + '</div>' + (obj ? '<div class="sub">de ' + eur(obj, false) + '</div>' : '') + (t.fecha ? '<div class="sub">para ' + MESES[fechaD(t.fecha).getMonth()] + ' ' + fechaD(t.fecha).getFullYear() + '</div>' : '') + '</div></div>';
   if (t.tipo === 'meta' && t.fecha && t.saldo < t.objetivo) { const meses = Math.max(1, Math.round(diasEntre(hoyISO(), t.fecha) / 30.44)); out += '<div class="card dark"><div class="sub">Para llegar a tiempo</div><div class="serif" style="font-size:36px;line-height:1">' + eur(Math.ceil((t.objetivo - t.saldo) / meses), false) + '<span class="it" style="font-size:22px"> al mes</span></div></div>'; }
+  if (t.reto) {
+    const hechas = casillasHechas(t), sug = sugerenciaReto(t, d.salto), nh = Object.keys(hechas).length;
+    out += '<div class="sbb"><h2>' + nh + ' de ' + t.reto.n + ' casillas</h2><span class="sub">' + Math.round(t.saldo / (objetivoDe(t) || 1) * 100) + ' %</span></div>';
+    if (sug) out += '<div class="card dark"><div class="sub">Casilla sugerida para hoy</div><div class="serif" style="font-size:36px;line-height:1">Nº ' + sug + ' · ' + eur(sug * t.reto.mult, false) + '</div><div class="row" style="gap:8px"><button class="btn sm" style="flex:1" data-act="casilla" data-id="' + t.id + '" data-v="' + sug + '">Tacharla</button><button class="btn sm line" style="flex:1;background:transparent;color:#fff;border-color:#fff" data-act="otraSug">Otra</button></div></div>';
+    else out += '<div class="card dark"><div class="serif" style="font-size:32px">¡Reto <span class="it">completado!</span></div></div>';
+    out += '<div class="casillas">' + Array.from({ length: t.reto.n }, (_, i) => i + 1).map(i => '<button class="' + (hechas[i] ? 'on' : '') + (i === sug ? ' sug' : '') + '" style="' + (hechas[i] ? 'background:' + t.color : '') + '" aria-label="Casilla ' + i + (hechas[i] ? ', tachada' : '') + '" data-act="casilla" data-id="' + t.id + '" data-v="' + i + '">' + i + '</button>').join('') + '</div>';
+    out += '<div class="small">Tocad una casilla para tacharla: ese dinero se aparta en este tarro (sale de lo que tenéis sin apartar). Si os equivocáis, tocadla otra vez.' + (t.reto.mult !== 1 ? ' Cada número vale ' + eur(t.reto.mult) + '.' : '') + '</div>';
+    return out + '<button class="btn line" data-act="borrarTarro" data-id="' + t.id + '">Romper el reto</button><div class="small" style="text-align:center">Lo que tenga vuelve al colchón.</div>';
+  }
   const desc = { colchon: 'Vuestra reserva para los meses sin bolos. De aquí sale el sueldo de casa cada mes.', hacienda: 'Aquí se aparta el IVA de cada factura. Cuando pagues a Hacienda, sácalo de aquí.', vet: 'Para sustos de veterinario. Cuando paguéis uno, en el gasto elegid «Más opciones → Del tarro Veterinario».', emerg: 'Solo para urgencias de verdad. Se llena cuando el colchón y el veterinario ya están llenos.' }[t.tipo];
   if (desc) out += '<div class="small" style="font-size:13px">' + desc + '</div>';
   out += '<div class="row"><button class="btn sm ' + (d.accion === 'meter' ? '' : 'dark') + '" style="flex:1" data-act="tAccion" data-v="meter">Meter dinero</button><button class="btn sm ' + (d.accion === 'sacar' ? '' : 'dark') + '" style="flex:1" data-act="tAccion" data-v="sacar">Sacar dinero</button></div>';
@@ -996,7 +1023,20 @@ function formTarro(t) {
 }
 function hNuevoTarro() {
   const d = UI.d; const obj = num(d.objetivo);
-  let out = cab('Nuevo <span class="it">tarro</span>', true) + formTarro();
+  let out = cab('Nuevo <span class="it">tarro</span>', true) + '<div class="chips">' + [['', 'Meta'], ['reto', 'Reto de casillas']].map(x => '<button class="chip' + ((d.clase || '') === x[0] ? ' on' : '') + '" data-act="claseTarro" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  if (d.clase === 'reto') {
+    d.n = d.n || 200; d.mult = d.mult || 1; d.color = d.color || COLORES[0];
+    const tot = totalReto({ n: d.n, mult: d.mult });
+    return out + '<div class="small" style="font-size:13px">Un tablero de casillas numeradas. Cada vez que podáis, elegís una, metéis ese dinero y la tacháis. En los meses buenos, casillas grandes; en los flojos, pequeñas.</div>' +
+      '<h2 style="font-size:13px;margin:4px 0 0">Casillas</h2><div class="chips">' + [50, 100, 200].map(n => '<button class="chip' + (d.n === n ? ' on' : '') + '" data-act="retoN" data-v="' + n + '">' + n + '</button>').join('') + '</div>' +
+      '<h2 style="font-size:13px;margin:4px 0 0">Cada número vale</h2><div class="chips">' + [[0.5, '0,50 €'], [1, '1 €'], [2, '2 €']].map(x => '<button class="chip' + (d.mult === x[0] ? ' on' : '') + '" data-act="retoMult" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="fields"><div class="field"><label for="nr-n">Nombre</label><input id="nr-n" data-d="nombre" value="' + esc(d.nombre || '') + '" placeholder="Reto de las ' + d.n + ' casillas"></div></div>' +
+      '<div><h2 style="font-size:13px;margin-bottom:8px">Color del tarro</h2><div class="colors">' + COLORES.map(c => '<button aria-label="Color" class="' + (d.color === c ? 'on' : '') + '" style="background:' + c + '" data-act="color" data-v="' + c + '"></button>').join('') + '</div></div>' +
+      '<div class="card dark"><div class="sub">Al tachar todas</div><div class="serif" style="font-size:40px;line-height:1">' + eur(tot, false) + '</div><div class="small">La casilla más grande es de ' + eur(d.n * d.mult, false) + '. Si os parece mucho, empezad con menos casillas: luego podéis hacer otro.</div></div>' +
+      (negativas().length ? '<div class="small" style="color:#8A3A12">Ojo: tenéis el banco en negativo. Mientras tanto, mejor un reto pequeño, y lo gordo a quitar el negativo.</div>' : '') +
+      '<button class="btn" data-act="crearReto">Crear el reto</button>';
+  }
+  out += formTarro();
   if (obj > 0 && d.fecha) { const meses = Math.max(1, Math.round(diasEntre(hoyISO(), d.fecha) / 30.44)); out += '<div class="card dark"><div class="sub">Para llegar a tiempo</div><div class="serif" style="font-size:40px;line-height:1">' + eur(Math.ceil(obj / meses), false) + '<span class="it" style="font-size:24px"> al mes</span></div><div class="small">En meses buenos, lo que rebosa del colchón lo adelanta.</div></div>'; }
   return out + '<button class="btn" data-act="crearTarro">Crear tarro</button>';
 }
@@ -1283,6 +1323,23 @@ document.addEventListener('click', e => {
     case 'mov': abrir('mov', { id }); break;
     case 'tarro': abrir('tarro', { id }); break;
     case 'nuevoTarro': abrir('nuevoTarro', {}); break;
+    case 'claseTarro': d.clase = v; renderHoja(); break;
+    case 'retoN': d.n = +v; renderHoja(); break;
+    case 'retoMult': d.mult = +v; renderHoja(); break;
+    case 'crearReto': {
+      const reto = { n: d.n || 200, mult: d.mult || 1 };
+      S.tarros.push({ id: uid(), tipo: 'meta', nombre: (d.nombre || '').trim() || 'Reto de las ' + reto.n + ' casillas', color: d.color || COLORES[0], saldo: 0, objetivo: totalReto(reto), fecha: '', rebosa: 0, reto, mod: Date.now() });
+      guardar(); cerrar(); toast('Reto creado. ¡A tachar!'); break;
+    }
+    case 'otraSug': d.salto = (d.salto || 0) + 1; renderHoja(); break;
+    case 'casilla': {
+      const t = tarro(id); if (!t || !t.reto) break;
+      const n = +v, imp = r2(n * t.reto.mult), hecha = casillasHechas(t)[n];
+      if (hecha) { if (confirm('¿Destachar la casilla ' + n + '? Los ' + eur(imp) + ' vuelven a lo que tenéis sin apartar.')) { borrarMov(hecha); toast('Casilla ' + n + ' destachada'); renderHoja(); render(); } break; }
+      if (!confirm('¿Tachar la casilla ' + n + ' y apartar ' + eur(imp) + ' en el reto?' + (libre() < imp ? '\\n\\nOjo: sin apartar solo tenéis ' + eur(libre()) + '.' : ''))) break;
+      nuevoMov({ t: 'mueve', fecha: hoyISO(), desde: 'libre', hacia: t.id, importe: imp, nota: 'Casilla ' + n, casilla: n, mes: mesKey() });
+      d.salto = 0; toast('¡Casilla ' + n + ' tachada!'); renderHoja(); render(); break;
+    }
     case 'deuda': abrir('deuda', { id }); break;
     case 'nuevaDeuda': abrir('nuevaDeuda', {}); break;
     case 'plan': abrirPlan(v || mesKey()); break;
