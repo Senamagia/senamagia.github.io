@@ -131,7 +131,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.5.1';
+const VERSION = '1.5.2';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -226,7 +226,7 @@ function migrarCuentas() {
   banco.forEach(d => { let p = d.total; S.movs.forEach(m => { (m.partes || []).forEach(x => { if (x.deuda === d.id) p -= x.importe; }); if (m.t === 'pagoDeuda' && m.deuda === d.id) p -= m.importe; }); pendTot += Math.max(0, r2(p)); });
   S.cuentas.forEach(c => { if (c.inicial == null) { c.inicial = r2(+c.saldo || 0); c.desde = c.mod || tope; c.rev = c.fecha || ''; c.tipo = c.efectivo ? 'efectivo' : 'banco'; } });
   const quien0 = S.ajustes.nombres[0];
-  if (pendTot > 0 && !S.cuentas.some(c => c.inicial < 0)) S.cuentas.push({ id: 'cta-banco', nombre: 'Banco (en negativo)', de: quien0, tipo: 'banco', inicial: r2(-pendTot), desde: tope, rev: '', mod: 1 });
+  if (pendTot > 0 && !S.cuentas.some(c => c.inicial < 0)) S.cuentas.push({ id: 'cta-banco', nombre: 'Banco de ' + quien0, de: quien0, tipo: 'banco', inicial: r2(-pendTot), desde: tope, rev: '', mod: 1 });
   if (!S.cuentas.length) S.cuentas.push({ id: 'cta-principal', nombre: 'Banco de ' + quien0, de: quien0, tipo: 'banco', inicial: 0, desde: tope, rev: '', mod: 1 });
   S.ajustes.nombres.forEach(n => { if (!S.cuentas.some(c => c.de === n && c.tipo === 'efectivo') && S.cuentas.some(c => c.de === n)) S.cuentas.push({ id: 'cta-efectivo-' + n.toLowerCase(), nombre: 'Efectivo de ' + n, de: n, tipo: 'efectivo', inicial: 0, desde: tope, rev: '', mod: 1 }); });
   banco.forEach(d => S.borr.deudas.push(d.id));
@@ -251,6 +251,8 @@ function arreglarGastosViejos() {
 }
 // Deja todo listo aunque lleguen datos de un móvil con una versión anterior.
 function completar() {
+  // El nombre «Banco (en negativo)» venía de una versión antigua: el saldo ya dice si está en rojo.
+  (S.cuentas || []).forEach(c => { if (c.nombre === 'Banco (en negativo)') c.nombre = c.de && c.de !== 'Los dos' ? 'Banco de ' + c.de : 'Banco'; });
   if (!S.planes) S.planes = {};
   S.cuentas.forEach(c => { if (c.inicial == null) { c.inicial = r2(+c.saldo || 0); c.desde = c.mod || 0; c.rev = c.fecha || ''; } if (!c.tipo) c.tipo = c.efectivo ? 'efectivo' : 'banco'; });
   S.movs.forEach(m => { if ((m.t === 'gasto' || m.t === 'cobro' || m.t === 'pagoDeuda') && !m.cuenta) { const p = principal(m.quien); if (p) m.cuenta = p.id; } });

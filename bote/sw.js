@@ -1,5 +1,5 @@
 // Guarda Bote en el móvil para que funcione sin internet.
-const VERSION = 'bote-v15';
+const VERSION = 'bote-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
