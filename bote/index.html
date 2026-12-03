@@ -131,7 +131,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -729,7 +729,7 @@ function vInicio() {
     else out += '<div class="card"><div class="row" style="gap:16px"><div class="ringw"><svg aria-hidden="true" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="72" fill="none" stroke="#EEEDE8" stroke-width="16"/><circle cx="84" cy="84" r="72" fill="none" stroke="#FFE27A" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (452.39 * sem / S.ajustes.semanas).toFixed(1) + ' 452.39" transform="rotate(-90 84 84)"/></svg><div class="c"><div class="big">' + eur(gm, false).replace(' €', '€') + '</div><div class="small">gastado este mes</div></div></div><div style="display:flex;flex-direction:column;gap:10px;font-size:13px"><div><div class="sub">Descubrimiento</div><div style="font-weight:600;font-size:16px">Semana ' + sem + ' de ' + S.ajustes.semanas + '</div></div><div><div class="sub">' + (est.fiable ? 'Al mes, por ahora' : 'Apuntado en ' + est.diasReales + (est.diasReales === 1 ? ' día' : ' días')) + '</div><div style="font-weight:600;font-size:16px">' + (est.fiable ? (est.total ? '≈ ' + eur(Math.round(est.total), false) : 'apuntad gastos') : eur(est.totalReal, false)) + '</div></div></div></div><div class="small">Apuntad todo lo que gastéis. Cuando acabe el descubrimiento, la app os dirá vuestro sueldo de casa.</div></div>';
   }
   // el dinero de verdad
-  out += cartaDinero();
+  out += cartaDinero() + cartaCuentasInicio();
   if (S.cuentas.length && !S.cuentas.some(c => c.de === S.ajustes.yo)) out += '<button class="card flat" style="text-align:left;background:#E4EAFF" data-act="ir" data-v="cuentas"><div style="font-weight:600">' + esc(S.ajustes.yo) + ', añade tus cuentas</div><div class="small" style="color:#1E3BB8">Tu banco y tu efectivo, para que todo el dinero de los dos esté en la app.</div></button>';
   // aviso para conectar los dos móviles
   if (!Sync.hogar && !localStorage.getItem('bote-sin-nube')) out += '<div class="card flat" style="background:#E4EAFF"><div style="font-weight:600">Conectad vuestros dos móviles</div><div class="small" style="color:#1E3BB8">Entrad con vuestro correo para que lo que apunte uno lo vea el otro.</div><div class="row"><button class="btn sm" data-act="cuenta">Iniciar sesión</button><button class="btn sm ghost" data-act="sinNube">Ahora no</button></div></div>';
@@ -774,6 +774,10 @@ function vTarros() {
   return out;
 }
 // Resumen del dinero real: cuentas, apartado y sin apartar.
+function cartaCuentasInicio() {
+  if (!S.cuentas.length) return '';
+  return '<div class="list">' + S.cuentas.map(c => '<button class="li" style="width:100%;text-align:left" data-act="banco" data-id="' + c.id + '"><span class="grow" style="font-size:15px">' + esc(c.nombre) + '</span><span class="amt" style="' + (c.saldo < 0 ? 'color:#C2410C' : '') + '">' + eur(c.saldo) + '</span><span class="link" style="font-size:13px">Cambiar</span></button>').join('') + '</div>';
+}
 function cartaDinero() {
   if (!S.cuentas.length) return '<button class="card flat" style="text-align:left;background:#E4EAFF" data-act="ir" data-v="cuentas"><div style="font-weight:600">Añadid vuestras cuentas</div><div class="small" style="color:#1E3BB8">Banco, efectivo, ahorros… Así la app sabe dónde está vuestro dinero de verdad.</div></button>';
   const tot = totalCuentas(), neg = deudaBancoTotal();
@@ -850,6 +854,14 @@ function vCuentas() {
   out += '<button class="btn" data-act="banco">+ Añadir cuenta</button>' + (S.cuentas.length > 1 ? '<button class="btn dark" data-act="traspaso">Mover dinero entre cuentas</button>' : '');
   return out;
 }
+function cartaDiferencia(c, d) {
+  const dif = d.dif, menos = dif < 0;
+  return '<div class="card flat" style="background:' + (menos ? '#FFE6D8' : '#E3F8EE') + '"><h2>' + (menos ? 'Faltan ' : 'Sobran ') + eur(Math.abs(dif)) + '</h2><div class="small" style="color:#15151A">Según lo apuntado había ' + eur(c.saldo) + ' y de verdad hay ' + eur(d.realN) + '. ¿Qué ha pasado?</div>' +
+    (menos
+      ? '<div class="small" style="font-weight:600;color:#15151A;margin-top:4px">Un gasto que no apuntamos. ¿De qué era?</div><div class="chips">' + CATS.map(x => '<button class="chip" data-act="difGasto" data-v="' + x.id + '">' + x.n + '</button>').join('') + '</div><div class="small">Se apunta como gasto puntual de hoy, así cuenta en lo gastado y en el plan del mes.</div>'
+      : '<button class="btn sm dark" data-act="difCobro">Entró dinero que no apuntamos</button><div class="small">Un pago, una devolución, una retención que os devolvieron… Se apunta como cobro de hoy.</div>') +
+    '<button class="btn sm ghost" style="background:#fff" data-act="difSolo">Solo poner el número</button><div class="small">No apunta nada: solo cambia el saldo. Úsalo si el error era vuestro al apuntar.</div><button class="link" data-act="difCancelar">Cancelar</button></div>';
+}
 function hBanco() {
   const c = cuenta(UI.d.id); const d = UI.d;
   if (d.nombre === undefined) { d.nombre = c ? c.nombre : ''; d.de = c ? c.de : (d.de || S.ajustes.yo); d.tipoC = c ? c.tipo : (d.tipoC || 'banco'); d.saldo = ''; }
@@ -863,7 +875,7 @@ function hBanco() {
   const movs = S.movs.filter(m => m.cuenta === c.id || m.ctaBanco === c.id || (m.t === 'traspaso' && (m.desde === c.id || m.hacia === c.id))).filter(m => (m.ts || 0) > (c.desde || 0)).slice(0, 40);
   return cab(esc(c.nombre), true) +
     '<div class="big-amt" style="font-size:60px;color:' + (c.saldo < 0 ? '#C2410C' : '#15151A') + '">' + eur(c.saldo) + '</div><div class="sub" style="text-align:center">' + (c.saldo < 0 ? 'En negativo: es lo que debéis al banco' : 'Saldo según lo apuntado') + ' · ' + (c.rev ? 'comprobado ' + fechaBonita(c.rev) : 'sin comprobar') + '</div>' +
-    '<div class="card flat"><h2>¿Coincide con el banco?</h2><div class="small">Mira el saldo real ahora mismo. Si no coincide, escríbelo y la app lo corrige (la diferencia suele ser algo sin apuntar).</div><div class="fields" style="background:#EEEDE8"><div class="field"><label for="b-real">Saldo real ahora</label><input id="b-real" inputmode="text" data-d="real" value="' + esc(d.real || '') + '" placeholder="' + esc(String(c.saldo).replace('.', ',')) + '"></div></div><div class="row"><button class="btn sm dark" style="flex:1" data-act="corregir">Corregir saldo</button><button class="btn sm ghost" style="flex:1;background:#EEEDE8" data-act="coincide">Sí, coincide</button></div></div>' +
+    (d.dif ? cartaDiferencia(c, d) : '<div class="card flat"><h2>¿Cuánto hay de verdad?</h2><div class="small">Mira ' + (c.tipo === 'efectivo' ? 'cuánto efectivo tenéis' : 'el saldo en la app del banco') + ' y escríbelo aquí. Si no coincide, la app os pregunta qué ha pasado y lo arregla.</div><div class="fields" style="background:#EEEDE8"><div class="field"><label for="b-real">Saldo real ahora (con − si está en negativo)</label><input id="b-real" inputmode="text" data-d="real" value="' + esc(d.real || '') + '" placeholder="' + esc(String(c.saldo).replace('.', ',')) + '"></div></div><div class="row"><button class="btn sm dark" style="flex:1" data-act="corregir">Cambiar saldo</button><button class="btn sm ghost" style="flex:1;background:#EEEDE8" data-act="coincide">Sí, coincide</button></div></div>') +
     '<details><summary style="font-size:13px;font-weight:600;color:#2F5BFF;cursor:pointer;padding:4px 0">Editar cuenta</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">' + chipsDe + chipsTipo + '<div class="fields"><div class="field"><label for="b-n">Nombre</label><input id="b-n" data-d="nombre" value="' + esc(d.nombre) + '"></div></div><button class="btn dark" data-act="guardarBanco">Guardar cambios</button><button class="btn line" data-act="borrarBanco">Quitar esta cuenta</button></div></details>' +
     (movs.length ? '<h2>Movimientos</h2><div class="list">' + movs.map(movLi).join('') + '</div>' : '');
 }
@@ -1294,7 +1306,11 @@ document.addEventListener('click', e => {
       recalcular(); guardar(); toast('Guardado'); renderHoja(); render(); break;
     }
     case 'borrarBanco': if (confirm(S.movs.some(m => m.cuenta === d.id || m.desde === d.id || m.hacia === d.id) ? '¿Quitar esta cuenta? Tiene movimientos apuntados: se quedarán, pero su dinero dejará de contar.' : '¿Quitar esta cuenta?')) { S.cuentas = S.cuentas.filter(x => x.id !== d.id); S.borr.cuentas.push(d.id); guardar(); cerrar(); } break;
-    case 'corregir': { const c = cuenta(d.id); if (!c || String(d.real || '').trim() === '') { toast('Escribe el saldo real'); break; } const real = r2(num(String(d.real).replace('−', '-'))); const dif = r2(real - c.saldo); corregirSaldo(c, real); d.real = ''; toast(dif ? 'Corregido (' + (dif > 0 ? '+' : '') + eur(dif) + ')' : 'Coincide'); renderHoja(); render(); break; }
+    case 'corregir': { const c = cuenta(d.id); if (!c || String(d.real || '').trim() === '') { toast('Escribe el saldo real'); break; } const real = r2(num(String(d.real).replace('−', '-'))); const dif = r2(real - c.saldo); if (!dif) { c.rev = hoyISO(); c.mod = Date.now(); guardar(); d.real = ''; toast('¡Perfecto, cuadra!'); renderHoja(); render(); break; } d.dif = dif; d.realN = real; renderHoja(); break; }
+    case 'difCancelar': d.dif = 0; renderHoja(); break;
+    case 'difSolo': { const c = cuenta(d.id); corregirSaldo(c, d.realN); toast('Saldo cambiado a ' + eur(d.realN)); d.dif = 0; d.real = ''; renderHoja(); render(); break; }
+    case 'difGasto': { const c = cuenta(d.id); nuevoMov({ t: 'gasto', fecha: hoyISO(), importe: r2(-d.dif), cat: v, para: '', quien: S.ajustes.yo, cuenta: c.id, tarro: '', nota: 'Gasto sin apuntar', fijo: false, puntual: true }); c.rev = hoyISO(); c.mod = Date.now(); guardar(); toast('Apuntado como gasto: ' + eur(-d.dif)); d.dif = 0; d.real = ''; renderHoja(); render(); break; }
+    case 'difCobro': { const c = cuenta(d.id); guardarCobro({ id: uid(), t: 'cobro', fecha: hoyISO(), base: r2(d.dif), tipo: 'otro', ret: true, cuenta: c.id, paraDeuda: 0, dModo: 'normal', dImp: '', quien: S.ajustes.yo, nota: 'Ingreso sin apuntar' }); const c2 = cuenta(d.id); if (Math.abs(c2.saldo - d.realN) > 0.01) corregirSaldo(c2, d.realN); c2.rev = hoyISO(); c2.mod = Date.now(); guardar(); toast('Apuntado como cobro: ' + eur(d.dif)); d.dif = 0; d.real = ''; renderHoja(); render(); break; }
     case 'coincide': { const c = cuenta(d.id); if (c) { c.rev = hoyISO(); c.mod = Date.now(); guardar(); toast('¡Perfecto, cuadra!'); renderHoja(); render(); } break; }
     case 'traspaso': abrir('traspaso', {}); break;
     case 'guardarTraspaso': { const imp = num(d.imp); if (imp <= 0) { toast('Pon un importe'); break; } if (d.desde === d.hacia) { toast('Elige dos cuentas distintas'); break; } traspasar(d.desde, d.hacia, imp, d.nota); cerrar(); ir('cuentas'); toast('Dinero movido'); break; }
