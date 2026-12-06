@@ -172,7 +172,7 @@ body.imprimiendo #imprimir{display:block;background:#fff}
    se borra queda marcado como borrado: así mañana se pueden
    juntar los datos de Sena y Sara en la nube sin perder nada.
    ========================================================= */
-const VERSION = '2.10.2';
+const VERSION = '2.10.3';
 const KEY = 'susitio-datos';
 const KEY_YO = 'susitio-yo';
 
@@ -348,6 +348,14 @@ const hk = h => { if (!h) return '0'; if (/^\d:/.test(h)) h = '0' + h; return (h
 const comidasDe = f => vivos('comidas').filter(c => c.fecha === f).sort((a, b) => hk(a.hora).localeCompare(hk(b.hora)));
 const apetitoDe = f => vivos('apetito').find(a => a.fecha === f);
 const ultimaDil = medId => vivos('diluciones').filter(d => d.medId === medId).sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+// Semanal con días fijos: si un día tocaba y no se dio, queda pendiente hasta que se dé
+function debidaSemanal(m, f) {
+  if (!(m.dias || []).length) return null;
+  const prev = vivos('semanales').filter(s => s.medId === m.id && s.fecha < f).sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+  if (!prev) return m.dias.includes(dow(f)) ? f : null;
+  for (let k = 1; k <= 7; k++) { const d = addDays(prev.fecha, k); if (d > f) return null; if (m.dias.includes(dow(d))) return d; }
+  return null;
+}
 const semanalHoy = (medId, f) => vivos('semanales').find(s => s.medId === medId && s.fecha === f);
 const semanalSemana = (medId, f) => { const l = lunes(f), d = addDays(l, 6); return vivos('semanales').filter(s => s.medId === medId && s.fecha >= l && s.fecha <= d).sort((a, b) => a.fecha.localeCompare(b.fecha))[0]; };
 function ultimoPeso(antesDe) {
@@ -459,7 +467,7 @@ function vistaHoy() {
   const nombre = yo();
   const mom = heroMomento(f);
   // anillo del día
-  const semHoy = medsActivos().filter(m => m.tipo === 'semanal' && (m.dias || []).includes(dow(f)));
+  const semHoy = medsActivos().filter(m => m.tipo === 'semanal' && ((m.dias || []).includes(dow(f)) || (debidaSemanal(m, f) && debidaSemanal(m, f) < f) || (semanalHoy(m.id, f) && semanalHoy(m.id, f).mueve)));
   const sueltos = medsSueltos();
   const total = 2 + 1 + semHoy.length + sueltos.length;
   const hechas = (tomaDe(f, 'manana') ? 1 : 0) + (tomaDe(f, 'noche') ? 1 : 0) + (cacaDe(f) ? 1 : 0) + semHoy.filter(m => semanalHoy(m.id, f)).length + sueltos.filter(m => semanalHoy(m.id, f)).length;
@@ -572,10 +580,12 @@ function avisos(f) {
       }
     }
     if (m.tipo === 'semanal' && m.aviso && (m.dias || []).length) {
-      const hoyToca = m.dias.includes(dow(f));
       const dado = semanalHoy(m.id, f);
-      if (hoyToca && !dado) out.push(`<div class="aviso pu"><span class="k">Hoy toca</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(m.dosis)}</span><button class="act" data-a="sem-dar" data-id="${m.id}">Hecha</button></div>`);
-      else if (hoyToca && dado) out.push(`<button class="aviso pu" data-a="sem-quitar" data-id="${dado.id}"><span class="k">Hecha hoy ✓</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(dado.autor)} · ${esc(dado.hora)} · toca para deshacer</span></button>`);
+      const deb = debidaSemanal(m, f);
+      const hoyToca = m.dias.includes(dow(f)) || !!(dado && dado.mueve);
+      if (!dado && deb && deb < f) out.push(`<div class="aviso pu" style="grid-column:1/-1;border:2px solid var(--pu-k)"><span class="k">Pendiente desde el ${DIAS_L[dow(deb)].toLowerCase()}</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(m.dosis)} · al dársela, los días pasan a ${m.dias.map(x => DIAS_L[(x + diffDays(f, deb)) % 7].toLowerCase()).join(' y ')}</span><button class="act" data-a="sem-dar" data-id="${m.id}">Hecha</button></div>`);
+      else if (hoyToca && !dado) out.push(`<div class="aviso pu"><span class="k">Hoy toca</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(m.dosis)}</span><button class="act" data-a="sem-dar" data-id="${m.id}">Hecha</button></div>`);
+      else if (hoyToca && dado) out.push(`<button class="aviso pu" data-a="sem-quitar" data-id="${dado.id}"><span class="k">Hecha hoy ✓</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(dado.autor)} · ${esc(dado.hora)}${dado.mueve ? ' · ahora toca ' + dado.mueve.despues.map(x => DIAS_L[x].toLowerCase()).join(' y ') : ''} · toca para deshacer</span></button>`);
       else {
         let k = 1; while (k < 8 && !m.dias.includes(dow(addDays(f, k)))) k++;
         out.push(`<div class="aviso pu"><span class="k">${k === 1 ? 'Mañana' : DIAS_L[dow(addDays(f, k))]}</span><span class="t">${esc(m.nombre)}</span><span class="s">${esc(m.dosis)}</span></div>`);
@@ -1814,8 +1824,18 @@ document.addEventListener('click', e => {
     }
     case 'toma-borrar': borrar('tomas', S.form.id); cerrarSheet(); repintar(); toast('Toma borrada'); break;
     case 'dil': poner('diluciones', { id: uid(), medId: d.id, fecha: addDays(f, -Number(d.d || 0)), hora: d.d === '0' ? nowHM() : '', autor: yo() }); repintar(); toast('Apuntado'); break;
-    case 'sem-dar': { const m = DB.meds.find(x => x.id === d.id); poner('semanales', { id: uid(), medId: d.id, fecha: f, hora: nowHM(), dosis: m && m.dosis, autor: yo() }); repintar(); toast((m ? m.nombre : '') + ' apuntada'); break; }
-    case 'sem-quitar': borrar('semanales', d.id); repintar(); break;
+    case 'sem-dar': {
+      const m = DB.meds.find(x => x.id === d.id); const rec = { id: uid(), medId: d.id, fecha: f, hora: nowHM(), dosis: m && m.dosis, autor: yo() };
+      const deb = m ? debidaSemanal(m, f) : null;
+      if (m && deb && deb < f) { const delta = diffDays(f, deb) % 7; const antes = m.dias.slice(), despues = antes.map(x => (x + delta) % 7).sort((a, b) => a - b); rec.mueve = { antes, despues, debia: deb }; poner('meds', Object.assign({}, m, { dias: despues })); }
+      poner('semanales', rec); repintar();
+      toast((m ? m.nombre : '') + ' apuntada' + (rec.mueve ? '. Ahora toca ' + rec.mueve.despues.map(x => DIAS_L[x].toLowerCase()).join(' y ') : ''), rec.mueve ? 6000 : 0); break;
+    }
+    case 'sem-quitar': {
+      const r = DB.semanales.find(x => x.id === d.id); const m = r && DB.meds.find(x => x.id === r.medId);
+      if (r && r.mueve && m && JSON.stringify(m.dias) === JSON.stringify(r.mueve.despues)) { poner('meds', Object.assign({}, m, { dias: r.mueve.antes })); toast('Deshecho: vuelve a ' + r.mueve.antes.map(x => DIAS_L[x].toLowerCase()).join(' y ')); }
+      borrar('semanales', d.id); repintar(); break;
+    }
     case 'sup': { const s = semanalSemana(d.id, f); if (s) { abrirSheet('borrar', { col: 'semanales', id: s.id, texto: 'Quitar que se le dio ' + ((DB.meds.find(x => x.id === d.id) || {}).nombre || '') + ' el ' + fFecha(s.fecha) + '.' }); } else { const m = DB.meds.find(x => x.id === d.id); poner('semanales', { id: uid(), medId: d.id, fecha: f, hora: nowHM(), dosis: m && m.dosis, autor: yo() }); repintar(); toast((m ? m.nombre : '') + ' apuntado'); } break; }
 
     /* Registrar */
