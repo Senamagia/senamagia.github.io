@@ -131,7 +131,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -1022,7 +1022,7 @@ function hTarro() {
   }
   const desc = { colchon: 'Vuestra reserva para los meses sin bolos. De aquí sale el sueldo de casa cada mes.', hacienda: 'Aquí se aparta el IVA de cada factura. Cuando pagues a Hacienda, sácalo de aquí.', vet: 'Para sustos de veterinario. Cuando paguéis uno, en el gasto elegid «Más opciones → Del tarro Veterinario».', emerg: 'Solo para urgencias de verdad. Se llena cuando el colchón y el veterinario ya están llenos.' }[t.tipo];
   if (desc) out += '<div class="small" style="font-size:13px">' + desc + '</div>';
-  out += '<div class="row"><button class="btn sm ' + (d.accion === 'meter' ? '' : 'dark') + '" style="flex:1" data-act="tAccion" data-v="meter">Meter dinero</button><button class="btn sm ' + (d.accion === 'sacar' ? '' : 'dark') + '" style="flex:1" data-act="tAccion" data-v="sacar">Sacar dinero</button></div>';
+  out += '<div class="small" style="font-weight:600;color:#15151A">¿Qué queréis hacer?</div><div class="row" style="gap:8px">' + [['meter', 'Meter dinero'], ['sacar', 'Sacar dinero']].map(x => '<button class="btn sm" style="flex:1;' + (d.accion === x[0] ? 'background:#2F5BFF;color:#fff;border:2px solid #2F5BFF' : 'background:#fff;color:#15151A;border:2px solid #D8D6CE') + '" aria-pressed="' + (d.accion === x[0]) + '" data-act="tAccion" data-v="' + x[0] + '">' + (d.accion === x[0] ? '✓ ' : '') + x[1] + '</button>').join('') + '</div>';
   if (d.accion) {
     const otros = '<option value="libre">dinero sin apartar (' + eur(libre(), false) + ')</option><option value="mes">el sueldo de este mes</option>' + S.tarros.filter(x => x.id !== t.id).map(x => '<option value="' + x.id + '">el tarro ' + esc(x.nombre) + '</option>').join('');
     out += '<div class="fields"><div class="field"><label for="t-imp">Importe</label><input id="t-imp" inputmode="decimal" data-d="imp" value="' + esc(d.imp || '') + '" placeholder="0 €"></div><div class="field"><label for="t-otro">' + (d.accion === 'meter' ? 'Sale de' : 'Va a') + '</label><select id="t-otro" data-d="otro">' + otros + '</select></div><div class="field"><label for="t-nota">Nota (opcional)</label><input id="t-nota" data-d="nota" value="' + esc(d.nota || '') + '"></div></div><button class="btn" data-act="tMover">' + (d.accion === 'meter' ? 'Meter' : 'Sacar') + '</button>';
