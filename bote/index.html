@@ -131,7 +131,7 @@ nav.tab button.mas{width:48px;padding:0;background:var(--azul);display:flex;alig
    Bote · finanzas de Sena y Sara
    Todo se guarda en este móvil (localStorage) con copia diaria.
    ========================================================= */
-const VERSION = '1.5.4';
+const VERSION = '1.6.0';
 const KEY = 'bote-v1';
 
 const CATS = [
@@ -532,7 +532,7 @@ function fijoPagado(f) { return f.mov && S.movs.some(m => m.id === f.mov); }
 function cuentasPlan(p, mk) {
   // V = lo que queda para el día a día una vez quitados los pagos fijos y el margen.
   const fijos = r2((p.fijos || []).reduce((a, f) => a + (+f.imp || 0), 0));
-  const margen = p.margen ? r2((p.importe - fijos) * .1) : 0;
+  const margen = p.margen ? (p.margenImp != null ? p.margenImp : r2((p.importe - fijos) * .1)) : 0;
   const dia = r2(p.importe - fijos - margen);
   const dias = finDeMes(mk) - (+String(p.desde || '01').slice(-2) || 1) + 1;
   return { fijos, margen, dia, dias, porDia: dias > 0 ? Math.floor(dia / dias) : 0 };
@@ -1082,32 +1082,55 @@ function hNuevaDeuda() {
 }
 /* ---------- hoja: plan del mes ---------- */
 const SUG_FIJOS = [['Alquiler', 'casa'], ['Luz', 'casa'], ['Agua', 'casa'], ['Internet y móvil', 'casa'], ['Comida de los animales', 'familia'], ['Transporte al trabajo', 'transporte'], ['Seguro', 'casa'], ['Devolver a un amigo', 'otros']];
+// Lo gastado desde que empezó el plan (lo usa el plan para cuadrar; al usuario solo se le pregunta por lo de ahora).
+function gastadoDesde(mk, desde) { return r2(S.movs.filter(m => (m.t === 'gasto' || m.t === 'pagoDeuda') && !tarroDe(m) && mesKey(m.fecha) === mk && m.fecha >= desde).reduce((a, m) => a + m.importe, 0)); }
+function diasQuedan(mk) { return mk === mesKey() ? finDeMes(mk) - new Date().getDate() + 1 : finDeMes(mk); }
+function cifrasPlan() {
+  const d = UI.d, actual = d.mk === mesKey();
+  const disponible = actual ? Math.max(0, r2(libre())) : 0;
+  const X = d.cuanto === 'todo' && actual ? disponible : r2(num(d.ahora));
+  const pend = r2((d.fijos || []).filter(f => !fijoPagado(f)).reduce((a, f) => a + (+f.imp || 0), 0));
+  const margen = d.margen ? Math.max(0, r2((X - pend) * .1)) : 0;
+  const dia = r2(X - pend - margen), dias = diasQuedan(d.mk);
+  return { X, pend, margen, dia, dias, porDia: dias > 0 ? Math.floor(dia / dias) : 0, disponible, resto: actual && d.cuanto === 'parte' ? Math.max(0, r2(disponible - X)) : 0 };
+}
 function resumenPlan() {
-  const d = UI.d; const c = cuentasPlan({ importe: num(d.importe), fijos: d.fijos, margen: d.margen, desde: d.desde }, d.mk);
-  if (num(d.importe) <= 0) return 'Pon cuánto dinero tenéis para el mes.';
-  if (c.dia <= 0) return '<b style="color:#C2410C">Los pagos fijos se comen todo el dinero.</b> Os faltan ' + eur(-c.dia) + ' solo para lo fijo.';
-  return eur(num(d.importe), false) + ' − ' + eur(c.fijos, false) + ' fijos' + (c.margen ? ' − ' + eur(c.margen, false) + ' de margen' : '') + ' = <b>' + eur(c.dia, false) + ' para el día a día</b><div class="serif" style="font-size:34px;line-height:1.1;margin-top:6px">' + eur(c.porDia, false) + ' <span class="it">al día</span></div><div class="small">≈ ' + eur(c.porDia * 7, false) + ' a la semana, durante ' + c.dias + ' días.</div>';
+  const c = cifrasPlan();
+  if (c.X <= 0) return 'Elegid con cuánto dinero vais a vivir.';
+  if (c.dia <= 0) return '<b style="color:#FFB38A">Los pagos fijos se comen todo.</b> Os faltan ' + eur(-c.dia) + ' solo para pagarlos.';
+  return '<div class="serif" style="font-size:40px;line-height:1">' + eur(c.porDia, false) + ' <span class="it">al día</span></div><div class="small" style="margin-top:8px">' + eur(c.X, false) + (c.pend ? ' − ' + eur(c.pend, false) + ' de pagos fijos' : '') + (c.margen ? ' − ' + eur(c.margen, false) + ' de margen' : '') + ' = ' + eur(c.dia, false) + ' para ' + c.dias + ' días.</div>' + (c.resto ? '<div class="small" style="margin-top:6px">Los otros ' + eur(c.resto, false) + ' se meten en el colchón.</div>' : '');
 }
 function hPlan() {
-  const d = UI.d, mk = d.mk, actual = mk === mesKey();
+  const d = UI.d, mk = d.mk, actual = mk === mesKey(), c = cifrasPlan();
   const nf = d.nf || (d.nf = { n: '', imp: '', cat: 'casa' });
-  return cab('Plan de <span class="it">' + nombreMes(mk) + '</span>') +
-    '<div class="chips">' + [mesKey(), mesSig()].map(k => '<button class="chip' + (k === mk ? ' on' : '') + '" data-act="planMes" data-v="' + k + '">' + (k === mesKey() ? 'Lo que queda de ' : 'Todo ') + nombreMes(k) + '</button>').join('') + '</div>' +
-    '<div class="fields"><div class="field"><label for="pl-imp">¿Con cuánto dinero tenéis que vivir ' + (actual ? 'hasta fin de mes' : 'todo ' + nombreMes(mk)) + '?</label><input id="pl-imp" inputmode="decimal" data-d="importe" value="' + esc(d.importe || '') + '" placeholder="0 €"></div>' +
-    '<div class="small">Lo que de verdad vais a tener para vivir. Si ya habéis apuntado el cobro, lo de Hacienda ya está apartado en su tarro y no entra aquí. Quitad también lo que queráis dedicar a bajar el negativo.</div>' + (libre() > 0 ? '<button class="btn line" data-act="planLibre">Usar lo que tenéis sin apartar: ' + eur(libre()) + '</button>' : '') + '</div>' +
-    '<h2 style="margin:6px 0 0">Pagos fijos del mes</h2><div class="small">Lo que sí o sí hay que pagar: alquiler, facturas, comida de los animales, lo que debéis… Se apartan primero.</div>' +
-    ((d.fijos || []).length ? '<div class="list">' + d.fijos.map(f => '<div class="li"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow">' + esc(f.n) + (fijoPagado(f) ? ' <span class="small">· pagado</span>' : '') + '</span><span class="amt">' + eur(+f.imp) + '</span><button class="rbtn" style="width:34px;height:34px" aria-label="Quitar ' + esc(f.n) + '" data-act="planQuitar" data-id="' + f.id + '">' + I.x + '</button></div>').join('') + '</div>' : '') +
-    '<div class="chips">' + SUG_FIJOS.filter(x => !(d.fijos || []).some(f => f.n === x[0])).map(x => '<button class="chip" data-act="planSug" data-v="' + x[0] + '|' + x[1] + '">+ ' + x[0] + '</button>').join('') + '</div>' +
-    '<div class="card flat" style="display:flex;flex-direction:column;gap:10px"><div class="field"><label for="pl-nn">Concepto</label><input id="pl-nn" data-nf="n" value="' + esc(nf.n) + '" placeholder="Alquiler"></div><div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="pl-ni">Importe</label><input id="pl-ni" inputmode="decimal" data-nf="imp" value="' + esc(nf.imp) + '" placeholder="0 €"></div><div class="field" style="flex:1"><label for="pl-nc">Categoría</label><select id="pl-nc" data-nf="cat">' + CATS.map(c => '<option value="' + c.id + '"' + (c.id === nf.cat ? ' selected' : '') + '>' + c.n + '</option>').join('') + '</select></div></div><button class="btn line" data-act="planAnadir">Añadir pago fijo</button></div>' +
-    '<div class="field" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><label for="pl-mg" style="font-size:15px;color:#15151A;font-weight:600">Dejar un 10 % de margen<span style="display:block;font-size:12px;font-weight:400;color:#6B6A72">Para imprevistos. Si no hace falta, os sobra al final.</span></label><button id="pl-mg" class="sw' + (d.margen ? ' on' : '') + '" role="switch" aria-checked="' + !!d.margen + '" aria-label="Dejar un 10 % de margen" data-act="planMargen"></button></div>' +
-    '<div class="card dark" id="plan-res" style="font-size:14px">' + resumenPlan() + '</div>' +
-    '<button class="btn" data-act="planGuardar">Guardar el plan</button>' + (planDe(mk) ? '<button class="btn line" data-act="planBorrar">Borrar el plan</button>' : '');
+  const opcion = (v, t, sub) => '<button class="li" style="width:100%;text-align:left;border:2px solid ' + (d.cuanto === v ? '#2F5BFF' : 'transparent') + ';border-radius:16px" data-act="planCuanto" data-v="' + v + '"><span class="dot" style="background:' + (d.cuanto === v ? '#2F5BFF' : '#D8D6CE') + '"></span><div class="grow"><div class="t">' + t + '</div><div class="small">' + sub + '</div></div></button>';
+  let out = cab('Plan de <span class="it">' + nombreMes(mk) + '</span>') +
+    '<div class="chips">' + [mesKey(), mesSig()].map(k => '<button class="chip' + (k === mk ? ' on' : '') + '" data-act="planMes" data-v="' + k + '">' + (k === mesKey() ? 'Lo que queda de ' : 'Todo ') + nombreMes(k) + '</button>').join('') + '</div>';
+  out += '<h2 style="margin:4px 0 0">1. ¿Con cuánto vais a vivir ' + (actual ? 'hasta el ' + finDeMes(mk) + '?' : 'en ' + nombreMes(mk) + '?') + '</h2>';
+  if (actual) {
+    if (d.existe) out += '<div class="small" style="font-size:13px">Ahora mismo el plan tiene <b>' + eur(d.tenia) + '</b> para lo que queda de mes. Si habéis cobrado algo o queréis cambiarlo, elegid una opción:</div>';
+    out += '<div class="list">' + opcion('todo', 'Todo lo que tenéis: ' + eur(c.disponible), 'Lo de vuestras cuentas que no está apartado en tarros') + opcion('parte', 'Solo una parte', 'El resto se mete en el colchón y queda guardado') + '</div>';
+    if (d.cuanto === 'parte') out += '<div class="fields"><div class="field"><label for="pl-ahora">¿Cuánto?</label><input id="pl-ahora" inputmode="decimal" data-d="ahora" value="' + esc(d.ahora || '') + '" placeholder="0 €"></div></div>';
+  } else out += '<div class="fields"><div class="field"><label for="pl-ahora">Dinero para todo el mes</label><input id="pl-ahora" inputmode="decimal" data-d="ahora" value="' + esc(d.ahora || '') + '" placeholder="0 €"></div></div><div class="small">Lo que calculáis que tendréis el día 1. Lo podéis cambiar cuando cobréis.</div>';
+  const fijos = d.fijos || [];
+  out += '<h2 style="margin:10px 0 0">2. Pagos fijos que quedan</h2><div class="small">Lo que sí o sí hay que pagar este mes (alquiler, facturas, gasolina…). Se separan antes de calcular lo de cada día.</div>';
+  if (fijos.length) out += '<div class="list">' + fijos.map(f => '<div class="li"><span class="dot" style="background:' + catDe(f.cat).c + '"></span><span class="grow">' + esc(f.n) + (fijoPagado(f) ? ' <span class="small">· ya pagado</span>' : '') + '</span><span class="amt">' + eur(+f.imp) + '</span><button class="rbtn" style="width:34px;height:34px" aria-label="Quitar ' + esc(f.n) + '" data-act="planQuitar" data-id="' + f.id + '">' + I.x + '</button></div>').join('') + '</div>';
+  if (!d.addF) out += '<button class="btn line" data-act="planAddF">+ Añadir pago fijo</button>';
+  else out += '<div class="card flat" style="display:flex;flex-direction:column;gap:10px"><div class="chips">' + SUG_FIJOS.filter(x => !fijos.some(f => f.n === x[0])).map(x => '<button class="chip' + (nf.n === x[0] ? ' on' : '') + '" data-act="planSug" data-v="' + x[0] + '|' + x[1] + '">' + x[0] + '</button>').join('') + '</div><div class="field"><label for="pl-nn">Concepto</label><input id="pl-nn" data-nf="n" value="' + esc(nf.n) + '" placeholder="Gasolina"></div><div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="pl-ni">Importe</label><input id="pl-ni" inputmode="decimal" data-nf="imp" value="' + esc(nf.imp) + '" placeholder="0 €"></div><div class="field" style="flex:1"><label for="pl-nc">Categoría</label><select id="pl-nc" data-nf="cat">' + CATS.map(x => '<option value="' + x.id + '"' + (x.id === nf.cat ? ' selected' : '') + '>' + x.n + '</option>').join('') + '</select></div></div><button class="btn dark" data-act="planAnadir">Añadir</button></div>';
+  out += '<h2 style="margin:10px 0 0">3. Margen para imprevistos</h2><div class="field" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><label for="pl-mg" style="font-size:15px;color:#15151A;font-weight:600">Guardar un 10 %<span style="display:block;font-size:12px;font-weight:400;color:#6B6A72">Por si pasa algo. Si no hace falta, os sobra al final.</span></label><button id="pl-mg" class="sw' + (d.margen ? ' on' : '') + '" role="switch" aria-checked="' + !!d.margen + '" aria-label="Guardar un 10 % de margen" data-act="planMargen"></button></div>';
+  out += '<div class="card dark" id="plan-res">' + resumenPlan() + '</div>';
+  return out + '<button class="btn" data-act="planGuardar">Guardar el plan</button>' + (planDe(mk) ? '<button class="btn line" data-act="planBorrar">Borrar el plan</button>' : '');
 }
 function abrirPlan(mk) {
   const p = planDe(mk);
-  if (p) return abrir('plan', { mk, importe: String(p.importe).replace('.', ','), fijos: JSON.parse(JSON.stringify(p.fijos || [])), margen: !!p.margen, desde: p.desde });
+  if (p) {
+    const ep = mk === mesKey() ? estadoPlan(mk) : null;
+    // Lo que el plan aún tiene para vosotros, contado como dinero de ahora.
+    const ahora = ep ? r2(ep.disp + (ep.pendientes || []).reduce((a, f) => a + (+f.imp || 0), 0) + ep.margen) : p.importe;
+    return abrir('plan', { mk, cuanto: '', tenia: Math.max(0, ahora), existe: true, ahora: String(Math.max(0, ahora)).replace('.', ','), fijos: JSON.parse(JSON.stringify(p.fijos || [])), margen: !!p.margen, desde: p.desde });
+  }
   const fijos = recurrentes().map(g => ({ id: uid(), n: g.nota || catDe(g.cat).n, imp: g.importe, cat: g.cat }));
-  abrir('plan', { mk, importe: '', fijos, margen: true });
+  abrir('plan', { mk, cuanto: 'todo', ahora: '', fijos, margen: true });
 }
 
 /* ---------- tutorial ---------- */
@@ -1368,17 +1391,21 @@ document.addEventListener('click', e => {
     case 'nuevaDeuda': abrir('nuevaDeuda', {}); break;
     case 'plan': abrirPlan(v || mesKey()); break;
     case 'planMes': { const q = planDe(v); if (q) abrirPlan(v); else { d.mk = v; d.desde = undefined; renderHoja(); } break; }
-    case 'planLibre': d.importe = String(r2(libre())).replace('.', ','); renderHoja(); break;
+    case 'planCuanto': d.cuanto = v; if (v === 'parte' && !num(d.ahora)) d.ahora = ''; renderHoja(); if (v === 'parte') { const el = $('#pl-ahora'); if (el) el.focus(); } break;
+    case 'planAddF': d.addF = true; renderHoja(); break;
     case 'planMargen': d.margen = !d.margen; renderHoja(); break;
     case 'planQuitar': d.fijos = (d.fijos || []).filter(f => f.id !== id); renderHoja(); break;
-    case 'planSug': { const [n, cat] = v.split('|'); d.nf = { n, imp: '', cat }; renderHoja(); const el = $('#pl-ni'); if (el) el.focus(); break; }
-    case 'planAnadir': { const n = (d.nf.n || '').trim(), imp = r2(num(d.nf.imp)); if (!n || imp <= 0) { toast('Pon el concepto y el importe'); break; } d.fijos = (d.fijos || []).concat({ id: uid(), n, imp, cat: d.nf.cat || 'casa' }); d.nf = null; renderHoja(); break; }
+    case 'planSug': { const [n, cat] = v.split('|'); d.nf = { n, imp: (d.nf && d.nf.imp) || '', cat }; renderHoja(); const el = $('#pl-ni'); if (el) el.focus(); break; }
+    case 'planAnadir': { const n = (d.nf.n || '').trim(), imp = r2(num(d.nf.imp)); if (!n || imp <= 0) { toast('Pon el concepto y el importe'); break; } d.fijos = (d.fijos || []).concat({ id: uid(), n, imp, cat: d.nf.cat || 'casa' }); d.nf = null; d.addF = false; renderHoja(); break; }
     case 'planGuardar': {
-      const imp = r2(num(d.importe)); if (imp <= 0) { toast('Pon cuánto dinero tenéis'); break; }
-      const viejo = (S.planes || {})[d.mk];
-      const desde = d.mk === mesKey() ? (viejo && !viejo.borrado && viejo.desde) || hoyISO() : d.mk + '-01';
-      S.planes[d.mk] = { importe: imp, fijos: d.fijos || [], margen: !!d.margen, desde, mod: Date.now() };
-      guardar(); cerrar(); toast('Plan guardado'); break;
+      const c = cifrasPlan(); if (c.X <= 0) { toast('Elegid con cuánto dinero vais a vivir'); break; }
+      const actual = d.mk === mesKey(), viejo = (S.planes || {})[d.mk];
+      const desde = actual ? (viejo && !viejo.borrado && viejo.desde) || hoyISO() : d.mk + '-01';
+      // El plan guarda el total desde que empezó: lo de ahora + lo ya gastado desde entonces.
+      const importe = actual ? r2(c.X + gastadoDesde(d.mk, desde)) : c.X;
+      S.planes[d.mk] = { importe, fijos: d.fijos || [], margen: !!d.margen, margenImp: c.margen, desde, mod: Date.now() };
+      if (c.resto > 0) mover('libre', 'colchon', c.resto, 'Guardado al hacer el plan de ' + nombreMes(d.mk));
+      guardar(); cerrar(); render(); toast(c.resto > 0 ? 'Plan guardado y ' + eur(c.resto) + ' al colchón' : 'Plan guardado'); break;
     }
     case 'planBorrar': if (confirm('¿Borrar el plan de ' + nombreMes(d.mk) + '?')) { S.planes[d.mk] = { borrado: true, mod: Date.now() }; guardar(); cerrar(); toast('Plan borrado'); } break;
     case 'pagarFijo': { const p = planDe(v), f = p && p.fijos.find(x => x.id === id); if (!f) break; abrir('apuntar', { txt: String(f.imp).replace('.', ','), cat: f.cat, nota: f.n, fijo: true, planFijo: { mk: v, id: f.id }, mas: true }); break; }
@@ -1462,7 +1489,7 @@ document.addEventListener('input', e => {
   }
   if (el.dataset.ob !== undefined) UI.d.ob[el.dataset.ob] = el.value;
   if (el.dataset.nf !== undefined) { UI.d.nf = UI.d.nf || {}; UI.d.nf[el.dataset.nf] = el.value; }
-  if (UI.hoja === 'plan' && el.dataset.d === 'importe') { const r = $('#plan-res'); if (r) r.innerHTML = resumenPlan(); }
+  if (UI.hoja === 'plan' && el.dataset.d === 'ahora') { const r = $('#plan-res'); if (r) r.innerHTML = resumenPlan(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
