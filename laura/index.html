@@ -7,31 +7,37 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Laura">
-<meta name="theme-color" content="#0d100d">
+<meta name="theme-color" content="#FFF7EC">
 <title>Laura</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <style>
 :root{
-  --ink:#1d1b16; --sub:#4f4a40; --cream:#f3efe6; --chip:#efe9dc; --white:#fff; --line:#e2dccf;
-  --tomato:#e4572e; --butter:#f3c74f; --sky:#8cc0ea; --sage:#b9d6a5; --warn:#fbe7a6;
-  --n-bg:#0d100d; --n-fg:#c9d3bf; --n-sub:#8f9c84; --n-card:#151915;
-  --laura:#1b2219; --laura-fg:#c9d3bf; --laura-sub:#8f9c84;
-  --dolor:#33230f; --dolor-fg:#efc993; --dolor-sub:#c19d6c;
-  --suma:#172029; --suma-fg:#b9cde0; --suma-sub:#8aa1b6;
-  --neu:#1a1c1a; --neu-fg:#b8beb2; --neu-sub:#8b9186;
+  --ink:#2A2320; --sub:#6E625A; --cream:#FFF7EC; --chip:#F3EADD; --white:#fff; --line:#F1E4D4;
+  --tomato:#C96A4A; --butter:#F2B880; --sky:#2C5E8C; --sky-s:#E4EEF8; --sky-t:#CFE0F1; --sage:#E7EEE3; --warn:#FFE3C7;
+  --hero:#2C5E8C; --hero-fg:#fff; --hero-sub:#CFE0F1; --hero-chip:rgba(255,255,255,.14); --hero-btn:#fff; --hero-btn-fg:#1F4A73;
+  --on:#2A2320; --on-fg:#FFF7EC;
+  --n-bg:#0D0906; --n-fg:#D2B796; --n-sub:#7A6450; --n-card:#16100B;
+  --laura:#1A140D; --laura-fg:#C9B08C; --laura-sub:#7A6450;
+  --dolor:#3B1D0E; --dolor-fg:#E8955E; --dolor-sub:#A96A42;
+  --suma:#22160D; --suma-fg:#D9A066; --suma-sub:#8C6A48;
+  --neu:#17110C; --neu-fg:#BFA584; --neu-sub:#7A6450;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
+body.noche{--ink:#D2B796; --sub:#8C735B; --cream:#0D0906; --chip:#1F1710; --white:#16100B; --line:#241A12;
+  --tomato:#C9683E; --sky:#D9A066; --sky-s:#1B130C; --sky-t:#8C6A48; --sage:#1A140D; --warn:#2A1A0C;
+  --hero:#22160D; --hero-fg:#E0BE96; --hero-sub:#8C6A48; --hero-chip:rgba(255,220,180,.07); --hero-btn:#3A2614; --hero-btn-fg:#EBC495;
+  --on:#D9A066; --on-fg:#0D0906}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Figtree,-apple-system,system-ui,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Nunito,-apple-system,system-ui,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
 body.noche{background:var(--n-bg);color:var(--n-fg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;padding:0}
-.G{font-family:'Bricolage Grotesque',Figtree,sans-serif;font-weight:700;letter-spacing:-0.02em}
+.G{font-family:Nunito,sans-serif;font-weight:900;letter-spacing:-0.01em}
 #app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
 .wrap{padding:calc(var(--safe-t) + 18px) 14px calc(var(--safe-b) + 110px);display:flex;flex-direction:column;gap:10px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 8px 6px;gap:10px}
@@ -69,7 +75,7 @@ textarea.f{padding:12px 14px;min-height:90px;resize:none}
 label.lab{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sub)}
 .tm{border-radius:18px;background:var(--chip);padding:10px 14px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sub)}
 .tm input{border:none;background:transparent;font-size:22px;font-weight:600;color:var(--ink);padding:0;min-height:30px;width:100%}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(243,239,230,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;padding-bottom:var(--safe-b);z-index:20;max-width:520px;margin:0 auto}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--cream);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;padding-bottom:var(--safe-b);z-index:20;max-width:520px;margin:0 auto}
 nav.tabs button{height:64px;font-size:13px;color:var(--sub)}
 nav.tabs .mas{display:flex;justify-content:center;align-items:center}nav.tabs .mas span{width:58px;height:58px;border-radius:20px;background:var(--ink);display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 6px 18px rgba(29,27,22,.22)}
 nav.tabs button.on{color:var(--ink);font-weight:700}
@@ -81,7 +87,7 @@ nav.tabs button.on{color:var(--ink);font-weight:700}
 .hours span{background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
 .back{font-size:15px;font-weight:600;padding:8px 6px;align-self:flex-start}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 84px);background:rgba(29,27,22,.62);color:var(--cream);padding:8px 14px;border-radius:14px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:50;width:max-content;max-width:92vw;pointer-events:none;transition:opacity .3s}.toast.fuera{opacity:0}.toast button{pointer-events:auto}
-body.noche .toast{background:#262b25;color:var(--n-fg);bottom:calc(var(--safe-b) + 20px)}
+body.noche .toast{background:#2A1D12;color:var(--n-fg);bottom:calc(var(--safe-b) + 20px)}
 .toast button{font-weight:700;text-decoration:underline}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--cream);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:20px 16px calc(var(--safe-b) + 20px);display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow:auto}
@@ -90,7 +96,7 @@ body.noche .toast{background:#262b25;color:var(--n-fg);bottom:calc(var(--safe-b)
 .n-top{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-size:14px;color:var(--n-sub);gap:8px}
 .n-grid{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.35fr;gap:10px;min-height:420px}
 .tilebtn{border-radius:34px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;gap:4px;min-height:120px;width:100%}
-.tilebtn .t{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1}
+.tilebtn .t{font-family:Nunito,sans-serif;font-weight:900;letter-spacing:-0.01em;line-height:1}
 .tilebtn .s{font-size:15px}
 .tilebtn:disabled{opacity:.45}
 .t-laura{background:var(--laura);color:var(--laura-fg)} .t-laura .s{color:var(--laura-sub)}
@@ -99,30 +105,59 @@ body.noche .toast{background:#262b25;color:var(--n-fg);bottom:calc(var(--safe-b)
 .t-neu{background:var(--neu);color:var(--neu-fg)} .t-neu .s{color:var(--neu-sub)}
 .n-status{padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px}
 .n-status .k{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.n-status .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:64px;line-height:1;color:#dfe6d6;letter-spacing:-0.03em}
+.n-status .big{font-family:Nunito,sans-serif;font-weight:900;font-size:64px;line-height:1;color:#E8C9A2;letter-spacing:-0.03em}
 .n-card{border-radius:28px;background:var(--n-card);padding:18px;display:flex;flex-direction:column;gap:12px}
-.n-btn{height:56px;border-radius:22px;background:var(--n-card);color:#b7c7a8;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;width:100%}
+.n-btn{height:56px;border-radius:22px;background:var(--n-card);color:var(--n-fg);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;width:100%}
 .n-small{font-size:13px;color:var(--n-sub)}
 .n-seg{display:grid;gap:8px}
-.n-seg button{height:56px;border-radius:18px;background:#1f241e;color:var(--neu-fg);font-size:16px;font-weight:600}
+.n-seg button{height:56px;border-radius:18px;background:#1F1710;color:var(--neu-fg);font-size:16px;font-weight:600}
 .n-seg button.on{background:var(--dolor);color:var(--dolor-fg)}
-.n-link{color:#b7c7a8;font-size:14px;padding:8px}
+.n-link{color:var(--n-fg);font-size:14px;padding:8px}
 .hidden{display:none!important}
+/* Laura 3 */
+.casa{display:flex;flex-direction:column;gap:14px}
+.hola{display:flex;align-items:center;gap:14px;padding:4px 2px}.hola .t{flex:1;min-width:0}.hola small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.hola h1{margin:0;font-size:28px;font-weight:900;line-height:1.05;white-space:nowrap}body.noche .hola svg,body.noche .h3x svg[aria-label=Laura]{filter:sepia(1) saturate(.7) brightness(.5)}
+.hero{background:var(--hero)!important;color:var(--hero-fg)!important}.hero .k{color:var(--hero-sub)!important}
+.ring{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ring span{width:46px;height:46px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
+.cris{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.cris button{border-radius:22px;min-height:88px;font-weight:900;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:8px}
+.cris button small{font-size:12px;font-weight:700;opacity:.75}
+body.noche .cris button{min-height:128px}
+.cris .c1{background:#E7EEE3;color:#2F4A2A}.cris .c2{background:#3A2A1C;color:#F6D3A3;font-size:24px}.cris .c3{background:var(--sky-s);color:#1F4A73}
+body.noche .cris .c1{background:var(--laura);color:var(--laura-fg)}body.noche .cris .c2{background:var(--dolor);color:var(--dolor-fg)}body.noche .cris .c3{background:var(--suma);color:var(--suma-fg)}
+.h3x{background:var(--hero);color:var(--hero-fg);border-radius:30px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.h3x .k{display:flex;justify-content:space-between;align-items:center;gap:8px}.h3x .k b{font-size:13px;letter-spacing:.1em;color:var(--hero-sub);font-weight:800;text-transform:uppercase}
+.h3x .k span{background:var(--hero-chip);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.h3x h2{margin:0;font-size:34px;font-weight:900;line-height:1.05}
+.h3x .meds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.h3x .med{background:var(--hero-chip);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;text-align:left}.h3x .med b{font-size:17px;font-weight:800}.h3x .med span{font-size:13px;opacity:.8}
+.h3x .med.off{opacity:.65}
+.hbtn{display:flex;align-items:center;justify-content:center;text-align:center;height:58px;border-radius:18px;background:var(--hero-btn);color:var(--hero-btn-fg);font-weight:900;font-size:18px;width:100%}
+.hbtn.hsec{background:var(--hero-chip);color:var(--hero-fg);font-size:16px;height:50px}
+.h3x .lk{display:flex;justify-content:center;gap:24px}.h3x .lk button{font-size:15px;font-weight:700;color:var(--hero-sub);padding:6px}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--white);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);text-align:left}.mini small{font-size:14px;font-weight:700;color:var(--sub)}.mini b{font-size:27px;font-weight:900;line-height:1.1}.mini span{font-size:13px;color:var(--sub);font-weight:600}
+.mini.q{background:var(--sky-s);border-color:var(--sky-t)}.mini.q b{font-size:20px;color:var(--sky)}
+.lnk{align-self:center;font-size:15px;font-weight:700;color:var(--sub);padding:6px 10px;display:flex;align-items:center;gap:6px}
+.sx{display:grid;gap:6px}.sx button{padding:13px 0;border-radius:14px;background:var(--chip);font-weight:800;font-size:15px}.sx button.on{background:var(--on);color:var(--on-fg)}
+.g7{display:grid;grid-template-columns:92px repeat(7,1fr);gap:6px;align-items:center;font-size:14px;font-weight:700}
+.dt{aspect-ratio:1;border-radius:10px;background:var(--chip)}.dt.ok{background:var(--sky)}.dt.x{background:var(--tomato)}.dt.p{background:repeating-linear-gradient(45deg,var(--chip) 0 4px,var(--line) 4px 8px)}.dt.cr{background:#3A2A1C}body.noche .dt.cr{background:var(--dolor-fg)}
+.rparse{display:grid;grid-template-columns:90px 1fr;font-size:15px;font-weight:600;gap:4px 0}.rparse span:nth-child(odd){color:var(--sub)}
+
 .cab{display:flex;align-items:center;gap:12px;padding:8px 6px 4px}.cab .tt{display:flex;flex-direction:column;gap:2px}
 .crisisbtn{height:40px;padding:0 14px;border-radius:14px;background:#0d100d;color:#efc993;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
-.cuad{width:40px;height:40px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center}
-.pills{display:flex;gap:6px;flex-wrap:wrap;padding:2px 6px 4px}.pill{padding:7px 12px;border-radius:999px;background:#fff;font-size:13px}.pill.alerta{background:var(--warn);font-weight:600}
+.cuad{width:40px;height:40px;border-radius:14px;background:var(--white);display:flex;align-items:center;justify-content:center}
+.pills{display:flex;gap:6px;flex-wrap:wrap;padding:2px 6px 4px}.pill{padding:7px 12px;border-radius:999px;background:var(--white);font-size:13px}.pill.alerta{background:var(--warn);font-weight:600}
 .hero{border-radius:28px;background:var(--ink);color:var(--cream);padding:20px;display:flex;flex-direction:column;gap:14px}
 .hero .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);font-weight:700}
 .btn.sky{background:var(--sky);color:var(--ink);font-weight:700;font-size:17px}
 .links{display:flex;justify-content:center;gap:28px}.links button{color:#c9c2b4;font-size:14px;text-decoration:underline;padding:6px}
-.luego{border-radius:20px;background:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.luego{border-radius:20px;background:var(--white);padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%}
 .luego .ico{width:36px;height:36px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
 .luego .tx{display:flex;flex-direction:column;flex:1;min-width:0;font-size:15px}.luego .tx span{font-size:13px;color:var(--sub)}
 .luego .go{padding:8px 12px;border-radius:12px;background:var(--chip);font-size:14px;font-weight:600}
 .sec{display:flex;justify-content:space-between;align-items:baseline;padding:14px 8px 0}
 .filas{display:flex;flex-direction:column;gap:6px}
-.fila{display:grid;grid-template-columns:44px 32px 1fr 18px;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-radius:16px;text-align:left;width:100%}
+.fila{display:grid;grid-template-columns:44px 32px 1fr 18px;align-items:center;gap:8px;padding:10px 12px;background:var(--white);border-radius:16px;text-align:left;width:100%}
 .fila .h{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.fila .i{width:32px;height:32px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center}
 .fila .tx{display:flex;flex-direction:column;min-width:0;font-size:15px}.fila .tx span{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
 .fila .f{color:#a39b8c}.fila.cr{background:#fbe4dc}
@@ -130,7 +165,7 @@ body.noche .toast{background:#262b25;color:var(--n-fg);bottom:calc(var(--safe-b)
 .tmas{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left;min-height:96px}
 .tmas .ico{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
 .tmas>span:last-child{display:flex;flex-direction:column;font-size:16px}.tmas>span:last-child span{font-size:12px;color:var(--sub)}
-.dia{border-radius:24px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:6px}.dia .fila{background:transparent;padding:6px 2px;border-top:1px solid #f0ebe1;border-radius:0}.dia .fila.cr{background:#fbe4dc;border-radius:12px;border-top:none;padding:8px 6px}
+.dia{border-radius:24px;background:var(--white);padding:14px;display:flex;flex-direction:column;gap:6px}.dia .fila{background:transparent;padding:6px 2px;border-top:1px solid #f0ebe1;border-radius:0}.dia .fila.cr{background:#fbe4dc;border-radius:12px;border-top:none;padding:8px 6px}
 .dia.cr{box-shadow:inset 0 0 0 2px var(--tomato)}.tagcr{font-size:12px;font-weight:700;color:#a33515;text-transform:uppercase;letter-spacing:.06em}
 .cmp{display:grid;grid-template-columns:70px 1fr 42px;gap:8px;align-items:center;font-size:13px}.cmp b{text-align:right}
 
@@ -145,7 +180,7 @@ body.noche .toast{background:#262b25;color:var(--n-fg);bottom:calc(var(--safe-b)
    Todo se guarda primero en el móvil (funciona sin internet)
    y se copia a su nube de Firebase cuando hay conexión.
    ========================================================= */
-const APP_VER = '2.3';
+const APP_VER = '3.0';
 const KEY_DB = 'laura-db', KEY_SYNC = 'laura-nube';
 const COLS = ['eventos', 'efectos', 'comidas', 'tomas', 'meds', 'tandas', 'dias', 'suenos', 'citas', 'pruebas', 'cfg'];
 const MIN = 60000, HORA = 3600000, DIA = 86400000;
@@ -290,7 +325,7 @@ function pautaTanda(t) {
 /* Tomas programadas de un día: [{slot, hora, meds:[{id,nombre,dosis}]}] */
 function tomasDelDia(day) {
   const porHora = {};
-  preventivos().forEach(m => {
+  fijos().forEach(m => {
     if (m.desde && day < m.desde) return;
     (m.horas || []).forEach(h => { (porHora[h] = porHora[h] || []).push({ id: m.id, nombre: m.nombre, dosis: m.dosis }); });
   });
@@ -336,6 +371,88 @@ function frecuentes(momento) {
   return (FREC[k] = Object.values(c).sort((a, b) => b.n - a.n));
 }
 function momentoPorHora(h) { if (h < 5 || (h < 10 && typeof DB !== 'undefined' && hoyV() !== dayKey(Date.now()))) return (typeof DB !== 'undefined' && DB.comidas.some(r => !r.borrado && r.momento === 'Cena' && diaVivido(r.t) === hoyV())) ? 'Picoteo' : 'Cena'; return h < 11 ? 'Desayuno' : h < 11 ? 'Desayuno' : h < 13 ? 'Picoteo' : h < 17 ? 'Comida' : h < 20 ? 'Merienda' : 'Cena'; }
+
+/* =========================================================
+   LAURA 3 · Pastillas «cada X horas»: la siguiente toma se
+   calcula desde la última que de verdad te tomaste.
+   ========================================================= */
+const intervalo = () => preventivos().filter(m => m.cada);
+const fijos = () => preventivos().filter(m => !m.cada);
+const tomasInt = m => vivos('tomas').filter(t => t.medId === m.id && t.slot === 'int').sort((a, b) => a.t - b.t);
+const baseToma = t => t.estado === 'olvidada' ? (t.plan || t.t) : t.t;
+function proximaInt(m) {
+  if (m.sin) return null;
+  const l = tomasInt(m), u = l[l.length - 1];
+  if (!u || (m.primera && m.primera > baseToma(u))) return m.primera || now();
+  return baseToma(u) + m.cada * HORA;
+}
+/* El grupo de pastillas que toca antes (las que caen a menos de 45 min se juntan) */
+function siguientesInt() {
+  const l = intervalo().map(m => ({ m, due: proximaInt(m) })).filter(x => x.due).sort((a, b) => a.due - b.due);
+  if (!l.length) return null;
+  const d0 = l[0].due;
+  return { due: d0, meds: l.filter(x => x.due <= d0 + 45 * MIN).map(x => x.m), dues: l.filter(x => x.due <= d0 + 45 * MIN).map(x => x.due) };
+}
+function tomarInt(ids, t, estado) {
+  ids.forEach(id => { const m = porId('meds', id); if (!m) return; const plan = proximaInt(m);
+    poner('tomas', { id: uid(), medId: id, slot: 'int', t: t || now(), plan, estado: estado || 'tomada', tz: tzHere() });
+    if (m.primera) { delete m.primera; poner('meds', m); } });
+}
+/* Periodos sin pastillas: [[desde, hasta|null]] */
+const periodosSin = m => (m.sinHist || []).map(p => [p[0], p[1]]).concat(m.sin ? [[m.sin, null]] : []);
+const sinEnDia = (m, d) => periodosSin(m).some(([a, b]) => diaVivido(a) <= d && (!b || diaVivido(b) >= d));
+/* Dosis que se pasaron sin marcar (huecos de más de 1,75 veces el intervalo), por día */
+function fallosInt(m) {
+  const out = {}, l = tomasInt(m), sinP = periodosSin(m), en = t => sinP.some(([a, b]) => t >= a && (!b || t <= b));
+  const add = t => { const d = diaVivido(t); out[d] = (out[d] || 0) + 1; };
+  l.forEach((t, i) => {
+    if (t.estado === 'olvidada') add(t.plan || t.t);
+    const sig = l[i + 1] ? l[i + 1].t : now();
+    let esp = baseToma(t) + m.cada * HORA;
+    while (sig - esp > 0.75 * m.cada * HORA && esp < now()) { if (!en(esp)) add(esp); esp += m.cada * HORA; }
+  });
+  return out;
+}
+const FALLOS_C = {};
+function fallosIntC(m) { const k = m.id + '|' + DB.tomas.length + '|' + Math.floor(now() / 600000) + '|' + (m.sin || '') + (m.sinHist || []).length; if (FALLOS_C[m.id] && FALLOS_C[m.id].k === k) return FALLOS_C[m.id].v; const v = fallosInt(m); FALLOS_C[m.id] = { k, v }; return v; }
+function estadoIntDia(m, d) {
+  if (sinEnDia(m, d)) return 'p';
+  const l = tomasInt(m); if (!l.length || diaVivido(l[0].t) > d || d > hoyV()) return '';
+  if ((fallosIntC(m)[d] || 0) > 0) return 'x';
+  return l.some(t => diaVivido(t.t) === d && t.estado !== 'olvidada') ? 'ok' : '';
+}
+function adherenciaInt(m, dias) {
+  const f = fallosInt(m), desde = sumarDias(hoyV(), -dias + 1); let ok = 0, mal = 0;
+  tomasInt(m).forEach(t => { if (diaVivido(t.t) >= desde && t.estado !== 'olvidada') ok++; });
+  Object.keys(f).forEach(d => { if (d >= desde) mal += f[d]; });
+  const sinD = []; for (let i = 0; i < dias; i++) { const d = sumarDias(hoyV(), -i); if (sinEnDia(m, d)) sinD.push(d); }
+  return { ok, mal, prog: ok + mal, sinDias: sinD.length };
+}
+/* Tomas de hoy para el anillo de arriba */
+function anilloHoy() {
+  const d = hoyV(); let hechas = 0, prev = 0;
+  intervalo().forEach(m => { if (m.sin) return; prev += Math.max(1, Math.round(24 / m.cada)); hechas += tomasInt(m).filter(t => diaVivido(t.t) === d && t.estado !== 'olvidada').length; });
+  return { hechas: Math.min(hechas, prev), prev };
+}
+/* Modo noche: con dolor, durmiendo, de 21 a 8 o si el iPhone está en oscuro */
+function esNoche() {
+  if (abierto() || S.cierre) return true;
+  const s = durmiendoAhora(); if (s && !s.siesta) return true;
+  const h = partes(now()).h; if (h >= 21 || h < 8) return true;
+  try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+}
+/* Pasar los preventivos de horas fijas a «cada X horas» (una vez) */
+function migrarIntervalos() {
+  if (CFG().mig3) return;
+  vivos('meds').filter(m => m.tipo === 'preventivo' && !m.cada && (m.horas || []).length).forEach(m => {
+    m.cada = { 1: 24, 2: 12, 3: 8, 4: 6 }[m.horas.length] || 12;
+    const ult = vivos('tomas').filter(t => t.medId === m.id).sort((a, b) => b.t - a.t)[0];
+    if (ult) poner('tomas', { id: uid(), medId: m.id, slot: 'int', t: ult.t, plan: ult.t, estado: 'tomada', tz: ult.tz || tzHere(), migrada: true });
+    else { const d = dayKey(now(), tzTomas()); let t = epochDe(d, m.horas[0], tzTomas()); m.primera = t; }
+    poner('meds', m);
+  });
+  setCfg({ mig3: true });
+}
 
 /* =========================================================
    NUBE (Firebase): solo para Sena. Cada registro es un documento
@@ -486,6 +603,15 @@ function calcularPlan() {
         texto: (meds.map(m => m.dosis).filter(Boolean).length ? lista(meds.map(m => m.nombre + (m.dosis ? ' ' + m.dosis : ''))) + ' · ' : '') + s.hora + (casa ? ' hora de casa' : '') + '. Toca para marcarla.' });
     });
   }
+  // Pastillas «cada X horas»: la siguiente desde la última toma
+  intervalo().forEach(m => { const due = proximaInt(m); if (!due || due < now() - 45 * MIN || due > now() + 3 * DIA) return;
+    const grupo = intervalo().filter(o => { const d2 = proximaInt(o); return d2 && Math.abs(d2 - due) <= 45 * MIN; });
+    if (grupo[0].id !== m.id) return;
+    avisos.push({ id: 'int|' + grupo.map(o => o.id).join(',') + '|' + Math.round(due / 60000), t: due, rep: 3, cada: 15, abrir: 'inicio',
+      titulo: 'Te toca: ' + lista(grupo.map(o => o.nombre)), texto: lista(grupo.map(o => o.nombre + (o.dosis ? ' ' + o.dosis : ''))) + '. Toca para marcarla.' }); });
+  // ¿Qué tal hoy?: cada noche a las 23:30 si no lo has hecho
+  if (CFG().avisoNoche !== false) { const hv = hoyV(); [hv, sumarDias(hv, 1)].forEach(d => { if (diaRec(d).noche) return; const t = epochDe(d, '23:30', tzHere()); if (t < now() - 30 * MIN) return;
+    avisos.push({ id: 'noche|' + d, t, rep: 2, cada: 60, abrir: 'noche', titulo: '¿Qué tal hoy?', texto: 'Un minuto: qué has comido y si ha pasado algo.' }); }); }
   // A los 15 minutos de un pinchazo: ¿cómo estás?
   const e = abierto();
   if (e && (e.pinchazos || []).length && !e.resp15) {
@@ -499,7 +625,7 @@ function calcularPlan() {
     if (t > now() - HORA) avisos.push({ id: 'cita|' + c.id + '|' + c.t, t, rep: 1, cada: 0, abrir: 'consulta', titulo: 'Mañana: ' + (c.tipo || 'Neurología'), texto: 'A las ' + hhmm(c.t, tzHere()) + (c.lugar ? ' · ' + c.lugar : '') + '. Tienes ' + plural((c.preguntas || []).filter(q => !q.hecho).length, 'pregunta apuntada', 'preguntas apuntadas') + '.' });
   });
   // Comidas: si a tu hora de siempre (+1 h) no has apuntado nada, te pregunta
-  if (CFG().avisoComidas !== false && typeof horaHabitual === 'function') {
+  if (CFG().avisoComidas === true && typeof horaHabitual === 'function') {
     const hv = hoyV();
     [[hv, 0], [sumarDias(hv, 1), 1]].forEach(([d]) => ['Comida', 'Cena'].forEach(m => {
       const hh = horaHabitual(m); if (!hh) return;
@@ -593,17 +719,17 @@ const ICON_ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
 
 function repintar() {
   const app = $('#app'); if (!app) return;
-  const noche = S.pant === 'inicio';
+  const noche = esNoche();
   document.body.classList.toggle('noche', noche);
-  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = noche ? '#0d100d' : '#f3efe6';
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = noche ? '#0D0906' : '#FFF7EC';
   let h = '';
   try {
-    if (noche) h = pInicio();
+    if (S.pant === 'inicio' && (abierto() || S.cierre)) h = pInicio();
     else {
-      const f = { hoy: pHoy, registro: pDiario, diario: pDiario, 'patrones-det': pPatronesDetalle, medicinas: pMedicinas, patrones: pPatrones, consulta: pConsulta, ajustes: pAjustes, distinta: pDistinta, efecto: pEfecto, comida: pComida, pasada: pPasada, med: pMed, tanda: pTanda, dias: pDias }[S.pant] || pHoy;
+      const f = { inicio: pCasa, hoy: pCasa, semana: pSemana, noche: pNoche, pasada2: pPasadaDetalle, registro: pDiario, diario: pDiario, 'patrones-det': pPatronesDetalle, medicinas: pMedicinas, patrones: pPatrones, consulta: pConsulta, ajustes: pAjustes, distinta: pDistinta, efecto: pEfecto, comida: pComida, pasada: pPasada, med: pMed, tanda: pTanda, dias: pDias }[S.pant] || pHoy;
       h = `<div class="wrap">${f()}</div>` + navHTML();
     }
-  } catch (e) { console.error(e); h = `<div class="wrap"><div class="card warn"><b>Algo ha fallado al pintar esta pantalla.</b><span class="small">${esc(e.message)}</span><button class="btn" data-a="ir" data-v="hoy">Ir a Hoy</button></div></div>`; }
+  } catch (e) { console.error(e); h = `<div class="wrap"><div class="card warn"><b>Algo ha fallado al pintar esta pantalla.</b><span class="small">${esc(e.message)}</span><button class="btn" data-a="ir" data-v="inicio">Ir al inicio</button></div></div>`; }
   if (S.sheet) h += `<div class="sheet-bg" data-a="cerrar-sheet"><div class="sheet" data-stop="1">${S.sheet()}</div></div>`;
   const y = window.scrollY;
   app.innerHTML = h;
@@ -791,7 +917,7 @@ function pEfecto() {
 
 /* ---------------- Comida ---------------- */
 /* ---------------- Crisis pasada ---------------- */
-function pPasada() {
+function pPasadaDetalle() {
   const f = S.f.pasada = S.f.pasada || { dia: hoyV(), laura: '', dolor: hhmm(now() - HORA), pinchazo: '', fin: hhmm(now()), como: 'siempre', plumas: true };
   return `<button class="back" data-a="ir" data-v="diario">‹ Diario</button>${topBar('Crisis pasada')}
   <span class="small" style="padding:0 8px">Para apuntar una crisis que no registraste en el momento. Deja en blanco lo que no hubo.</span>
@@ -812,7 +938,7 @@ function tomasRecientesHTML() {
 }
 function pMedicinas() {
   const c = CFG(), pp = puedePinchar(), dm = diasConSumaMes();
-  let out = `<div class="top"><span class="G h1">Medicinas</span><button class="btn small" data-a="med-nueva">+ Añadir</button></div>`;
+  let out = `<div class="top"><span class="G h1">Medicinas</span><button class="btn small" data-a="med-nueva">+ Añadir</button></div>` + medsIntHTML();
   const dt = (l, v, s) => `<div class="tile" style="background:rgba(243,239,230,.08)"><span class="l" style="color:#c9c2b4">${l}</span><span class="G v">${v}</span>${s ? `<span class="l" style="color:#c9c2b4">${s}</span>` : ''}</div>`;
   out += `<div class="hero"><span class="k">Para cortar la crisis</span><span class="G" style="font-size:30px;line-height:1">Sumatriptán 6 mg</span>
     <div class="tiles" style="--n:3">${dt('Plumas', c.plumas)}${dt('Días este mes', dm, 'de 10 como máximo')}${dt('En 24 h', pp.n + '/2')}</div>
@@ -821,7 +947,7 @@ function pMedicinas() {
     <div class="row"><span class="grow" style="font-size:14px;color:#c9c2b4">Plumas en casa</span><button class="btn small" style="background:rgba(243,239,230,.12)" data-a="plumas" data-v="-1">−</button><button class="btn small" style="background:rgba(243,239,230,.12)" data-a="plumas" data-v="1">+</button><button class="btn small sky" style="font-size:15px" data-a="plumas" data-v="6">+6</button></div></div>`;
   const prev = preventivos();
   out += tomasRecientesHTML();
-  prev.forEach(m => {
+  prev.filter(m => !m.cada).forEach(m => {
     const a = adherencia(m.id, 30), col = { ok: '#1d1b16', tarde: '#9b958a', media: '#c9c2b4', no: '#f0a487', nada: '#efe9dc' };
     out += `<div class="card"><div class="between" style="align-items:flex-start"><span style="display:flex;flex-direction:column;gap:2px"><span class="small">Preventiva</span><span class="G" style="font-size:24px">${esc(m.nombre)}</span><span class="small">${esc(m.dosis || '')}${(m.horas || []).length ? ' · ' + m.horas.join(' y ') : ''}</span></span><button class="btn small chipc" data-a="med-editar" data-v="${m.id}">Editar</button></div>
       <div class="strip">${a.tira.map(t => `<span style="background:${col[t]}"></span>`).join('')}</div>
@@ -861,7 +987,8 @@ function pMed() {
   <div class="card"><label class="lab">Nombre<input class="f" value="${esc(f.nombre || '')}" data-in="med-nombre" placeholder="Verapamilo"></label>
   <label class="lab">Dosis<input class="f" value="${esc(f.dosis || '')}" data-in="med-dosis" placeholder="240 mg"></label>
   ${h3('Tipo')}${seg([['preventivo', 'Con horario'], ['suplemento', 'Sin horario']], f.tipo, 'med-tipo')}</div>
-  ${f.tipo === 'preventivo' ? `<div class="card">${h3('Horas de las tomas', CFG().tomasHora === 'local' ? 'hora del sitio donde estés' : 'hora de casa')}${(f.horas || []).map((h, i) => `<div class="row"><input class="f grow" type="time" value="${h}" data-in="med-hora" data-i="${i}"><button class="btn small chipc" data-a="med-hora-quitar" data-v="${i}">Quitar</button></div>`).join('')}<button class="btn chipc" data-a="med-hora-add">+ Otra hora</button>
+  ${f.tipo === 'preventivo' && f.cada !== null && !(f.horas || []).length ? `<div class="card">${h3('Cada cuántas horas')}${seg([[6, 'Cada 6 h'], [8, 'Cada 8 h'], [12, 'Cada 12 h'], [24, 'Cada 24 h']], f.cada || 12, 'med-f-cada')}${f.id ? '' : `<label class="tm">Primera toma (si es ahora, déjalo así)<input type="time" value="${f.primeraH || hhmm(now())}" data-in="med-primera"></label>`}<span class="small">La siguiente se calcula desde la última que te tomes.</span></div>` : ''}
+  ${f.tipo === 'preventivo' && (f.horas || []).length ? `<div class="card">${h3('Horas de las tomas', CFG().tomasHora === 'local' ? 'hora del sitio donde estés' : 'hora de casa')}${(f.horas || []).map((h, i) => `<div class="row"><input class="f grow" type="time" value="${h}" data-in="med-hora" data-i="${i}"><button class="btn small chipc" data-a="med-hora-quitar" data-v="${i}">Quitar</button></div>`).join('')}<button class="btn chipc" data-a="med-hora-add">+ Otra hora</button>
     <label class="lab">Desde el día<input class="f" type="date" value="${f.desde || dayKey(now())}" data-in="med-desde"></label></div>` : ''}
   <button class="btn" data-a="med-guardar">Guardar</button>
   ${f.id ? `<button class="btn danger" data-a="med-borrar">Dejar de tomarla</button>` : ''}`;
@@ -971,8 +1098,9 @@ function minNoche(ms) { const p = partes(ms); let m = p.h * 60 + p.mi; if (m < 1
 function mediana(v) { if (!v.length) return null; const s = v.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
 function tomasFallidasDia(day) {
   // Tomas de preventivos de ese día que no se tomaron o se tomaron a otra hora
-  if (!preventivos().length) return 0;
   let n = 0;
+  intervalo().forEach(m => { n += fallosIntC(m)[day] || 0; });
+  if (!fijos().length && !tandaActiva(day)) return n;
   tomasDelDia(day).forEach(s => { if (s.t > now()) return; s.meds.forEach(m => { const x = tomaDe(day, s.hora, m.id); if (!x || x.estado === 'olvidada' || x.estado === 'otra') n++; }); });
   return n;
 }
@@ -1250,10 +1378,10 @@ const SH = {
 };
 
 /* ---------- COMIDA: dictar o escribir ---------- */
-const BEBIDAS_RE = /^(agua|caf[eé]|cafe con leche|cortado|t[eé]|infusi[oó]n|manzanilla|leche|zumo|refresco|coca[ -]?cola|cola|fanta|aquarius|nestea|t[oó]nica|sprite|7up|seven up|red ?bull|monster|bebida energ[eé]tica|cerveza|ca[ñn]a|tercio|botell[ií]n|clara|vino|tinto|blanco|ros[aé]do|cava|champ[aá]n|sidra|vermut|vermouth|copa|cubata|gin ?tonic|ron|whisky|vodka|tequila|chupito|licor|batido|smoothie|kombucha|gaseosa|soda|isot[oó]nica)\b/i;
+const BEBIDAS_RE = /^(?:agua|caf[eé]|cafe con leche|cortado|t[eé]|infusi[oó]n|manzanilla|leche|zumo|refresco|coca[ -]?cola|cola|fanta|aquarius|nestea|t[oó]nica|sprite|7up|seven up|red ?bull|monster|bebida energ[eé]tica|cerveza|ca[ñn]a|tercio|botell[ií]n|clara|vino|tinto|blanco|ros[aé]do|cava|champ[aá]n|sidra|vermut|vermouth|copa|cubata|gin ?tonic|ron|whisky|vodka|tequila|chupito|licor|batido|smoothie|kombucha|gaseosa|soda|isot[oó]nica)(?![a-záéíóúñ])/i;
 function partirComida(txt) {
   const t = String(txt || '').replace(/\s+/g, ' ').trim(); if (!t) return { items: [], bebidas: [] };
-  const trozos = t.split(/\s*(?:,|;|\.|\n|\+|\by luego\b|\by de beber\b|\bde beber\b|\bpara beber\b|\by una?\b|\by un\b|\by dos\b|\by\b|\be\b)\s*/i).map(x => x.replace(/^(una?|unos|unas|el|la|los|las|dos|tres|algo de|un poco de|mucha?|poca?)\s+/i, '').trim()).filter(x => x.length > 1);
+  const trozos = t.split(/\s*(?:,|;|\.|\n|\+|\bcon una?\b|\by luego\b|\by de beber\b|\bde beber\b|\bpara beber\b|\by una?\b|\by un\b|\by dos\b|\by\b|\be\b)\s*/i).map(x => x.replace(/^(una?|unos|unas|el|la|los|las|dos|tres|algo de|un poco de|mucha?|poca?)\s+/i, '').trim()).filter(x => x.length > 1);
   const items = [], bebidas = [];
   trozos.forEach(x => { const s = cap(x); (BEBIDAS_RE.test(x) ? bebidas : items).push(s); });
   return { items, bebidas };
@@ -1385,7 +1513,7 @@ function informe() {
   const lados = cr.filter(x => x.e.lado === 'izq').length;
   const hh = new Array(24).fill(0); cr.forEach(x => hh[partes(x.t, homeTz()).h]++); const hTop = cr.length ? hh.indexOf(Math.max(...hh)) : null;
   const desp = cr.filter(x => x.e.desperto).length;
-  const prevs = preventivos().map(m => { const a = adherencia(m.id, Math.min(90, Math.ceil((now() - desde) / DIA))); return `${m.nombre} ${m.dosis || ''} (adherencia ${a.prog ? Math.round(a.ok / a.prog * 100) : '—'} %)` + ((m.historial || []).slice(1).filter(h => epochDe(h.fecha, '12:00', homeTz()) >= desde).length ? '; cambio de dosis: ' + m.historial.slice(1).filter(h => epochDe(h.fecha, '12:00', homeTz()) >= desde).map(h => fechaCorta(h.fecha) + ' → ' + h.dosis).join(', ') : ''); });
+  const prevs = preventivos().map(m => { const nd = Math.min(90, Math.ceil((now() - desde) / DIA)), a = m.cada ? adherenciaInt(m, nd) : adherencia(m.id, nd); return `${m.nombre} ${m.dosis || ''}${m.cada ? ' cada ' + m.cada + ' h' : ''} (adherencia ${a.prog ? Math.round(a.ok / a.prog * 100) : '—'} %${a.sinDias ? '; sin medicación disponible ' + a.sinDias + ' días' : ''})` + ((m.historial || []).slice(1).filter(h => epochDe(h.fecha, '12:00', homeTz()) >= desde).length ? '; cambio de dosis: ' + m.historial.slice(1).filter(h => epochDe(h.fecha, '12:00', homeTz()) >= desde).map(h => fechaCorta(h.fecha) + ' → ' + h.dosis).join(', ') : ''); });
   const tandas = vivos('tandas').filter(t => t.inicio >= dayKey(now() - 365 * DIA));
   const efs = {}; vivos('efectos').filter(r => r.t >= desde).forEach(r => (r.tipos || []).forEach(t => { efs[t] = efs[t] || new Set(); efs[t].add(diaVivido(r.t)); }));
   const efTxt = Object.keys(efs).sort((a, b) => efs[b].size - efs[a].size).map(k => ({ 'Hormigueo en la cara': 'parestesias faciales', 'Manos dormidas': 'parestesias en manos', 'Hormigueo en los pies': 'parestesias en pies', 'Visión borrosa': 'visión borrosa', 'Mareo': 'mareo', 'Mareo al levantarme': 'mareo ortostático', 'Pulso lento': 'bradicardia referida', 'Estreñimiento': 'estreñimiento', 'Tobillos hinchados': 'edema maleolar', 'Encías': 'alteraciones gingivales', 'Me cuesta hablar o recordar': 'dificultad de lenguaje o memoria', 'Ánimo bajo': 'ánimo bajo', 'Presión en el pecho': 'opresión torácica' }[k] || k.toLowerCase()) + ' ' + efs[k].size + ' d').join(', ');
@@ -1465,7 +1593,7 @@ function pAjustes() {
       ${avisos ? `<div class="tile">Avisos activados en este iPhone</div><button class="btn chipc" data-a="avisos-on">Volver a activar los avisos</button>` : `<button class="btn" data-a="avisos-on">Activar los avisos en este iPhone</button><span class="small">Abre Laura desde el icono de la pantalla de inicio para poder activarlos.</span>`}
       <button class="btn chipc" data-a="logout">Salir de la cuenta</button></div>`;
   }
-  out += `<div class="card">${h3('Avisos')}<div class="list"><div class="it"><span>Pastillas</span><span class="small">a su hora + 2 repeticiones</span></div><div class="it"><span>Comida y cena sin apuntar</span><button class="chip ${c.avisoComidas === false ? '' : 'on'}" style="min-height:34px;font-size:13px" data-a="cfg-comidas">${c.avisoComidas === false ? 'No' : 'Sí, 1 h después'}</button></div><div class="it"><span>Tras el pinchazo</span><span class="small">a los 15 min</span></div><div class="it"><span>Cita</span><span class="small">la tarde de antes</span></div><div class="it"><span>Avisar con pocas plumas</span><span class="row"><button class="btn small chipc" data-a="cfg-plumas-av" data-v="-1">−</button><b>${c.avisoPlumas}</b><button class="btn small chipc" data-a="cfg-plumas-av" data-v="1">+</button></span></div></div></div>`;
+  out += `<div class="card">${h3('Avisos')}<div class="list"><div class="it"><span>Pastillas</span><span class="small">a su hora + 2 repeticiones</span></div><div class="it"><span>Comida y cena sin apuntar</span><button class="chip ${c.avisoComidas === true ? 'on' : ''}" style="min-height:34px;font-size:13px" data-a="cfg-comidas">${c.avisoComidas === true ? 'Sí, 1 h después' : 'No'}</button></div><div class="it"><span>¿Qué tal hoy? (23:30)</span><button class="chip ${c.avisoNoche === false ? '' : 'on'}" style="min-height:34px;font-size:13px" data-a="cfg-noche">${c.avisoNoche === false ? 'No' : 'Sí'}</button></div><div class="it"><span>Tras el pinchazo</span><span class="small">a los 15 min</span></div><div class="it"><span>Cita</span><span class="small">la tarde de antes</span></div><div class="it"><span>Avisar con pocas plumas</span><span class="row"><button class="btn small chipc" data-a="cfg-plumas-av" data-v="-1">−</button><b>${c.avisoPlumas}</b><button class="btn small chipc" data-a="cfg-plumas-av" data-v="1">+</button></span></div></div></div>`;
   out += `<div class="card">${h3('Tus datos')}<span class="small">Se guardan en este iPhone y, si la conectas, en tu nube. Funciona sin conexión.</span><button class="btn chipc" data-a="exportar">Copia de seguridad</button><button class="btn chipc" data-a="importar">Recuperar una copia</button></div>`;
   out += `<span class="small" style="text-align:center;padding:8px">Laura ${APP_VER}</span>`;
   return out;
@@ -1613,23 +1741,26 @@ const ACC = {
     S.f.pasada = null; if (f.como === 'distinta') { S.f.evId = e.id; ir('distinta'); } else { toast('Crisis guardada'); ir('registro'); }
   },
   plumas: v => { setCfg({ plumas: Math.max(0, CFG().plumas + Number(v)) }); S.mantenerScroll = true; repintar(); },
-  'med-nueva': v => { S.f.med = { tipo: v === 'suplemento' ? 'suplemento' : 'preventivo', horas: v === 'suplemento' ? [] : ['09:00'], desde: dayKey(now()) }; ir('med'); },
+  'med-nueva': v => { S.f.med = { tipo: v === 'suplemento' ? 'suplemento' : 'preventivo', horas: [], cada: v === 'suplemento' ? null : 12, desde: dayKey(now()) }; ir('med'); },
   'med-editar': v => { S.f.med = JSON.parse(JSON.stringify(porId('meds', v))); ir('med'); },
   'med-tipo': v => { S.f.med.tipo = v; if (v === 'preventivo' && !(S.f.med.horas || []).length) S.f.med.horas = ['09:00']; repintar(); },
   'med-hora-add': () => { S.f.med.horas = (S.f.med.horas || []).concat(['21:00']); repintar(); },
   'med-hora-quitar': v => { S.f.med.horas.splice(+v, 1); repintar(); },
+  'med-f-cada': v => { S.f.med.cada = +v; S.mantenerScroll = true; repintar(); },
   'med-guardar': () => {
     const f = S.f.med; if (!(f.nombre || '').trim()) { toast('Pon el nombre'); return; }
     f.nombre = f.nombre.trim(); f.horas = (f.horas || []).filter(Boolean).sort();
     const antes = f.id && porId('meds', f.id);
     f.historial = f.historial || [];
     if (!antes || (antes.dosis || '') !== (f.dosis || '')) f.historial.push({ fecha: dayKey(now()), dosis: f.dosis || '' });
-    f.activo = true; poner('meds', f); S.f.med = null; toast('Guardado'); ir('medicinas');
+    if (f.tipo === 'preventivo' && f.cada && !antes) f.primera = f.primeraH ? epochVivido(hoyV(), f.primeraH) : now();
+    delete f.primeraH; f.activo = true; poner('meds', f); S.f.med = null; toast('Guardado'); ir('medicinas');
   },
   'med-borrar': () => { const f = S.f.med; const m = porId('meds', f.id); m.activo = false; m.hasta = dayKey(now()); poner('meds', m); S.f.med = null; ir('medicinas'); },
   'sup-tomar': v => { const m = porId('meds', v); const r = { id: uid(), medId: v, slot: 'sup|' + now() + '|' + v, t: now(), estado: 'tomada' }; guardarUndo('tomas', null); S.undo.id = r.id; poner('tomas', r); S.mantenerScroll = true; repintar(); toast(m.nombre + ' tomada', true); },
   'tanda-nueva': () => { S.f.tanda = { nombre: 'Prednisona', inicio: dayKey(now()), dosisIni: '', bajada: '', cada: '', hora: '09:00' }; ir('tanda'); },
-  'cfg-comidas': () => { const c = CFG(); setCfg({ avisoComidas: c.avisoComidas === false }); S.mantenerScroll = true; repintar(); },
+  'cfg-noche': () => { const c = CFG(); setCfg({ avisoNoche: c.avisoNoche === false }); S.mantenerScroll = true; repintar(); },
+  'cfg-comidas': () => { const c = CFG(); setCfg({ avisoComidas: c.avisoComidas !== true }); S.mantenerScroll = true; repintar(); },
   'tanda-editar': v => { S.f.tanda = JSON.parse(JSON.stringify(porId('tandas', v))); ir('tanda'); },
   'ta-calc': () => repintar(),
   'ta-guardar': () => { const f = S.f.tanda; if (!f.inicio || !Number(f.dosisIni)) { toast('Pon el día de inicio y la dosis'); return; } poner('tandas', f); S.f.tanda = null; toast('Tanda guardada'); ir('medicinas'); },
@@ -1716,6 +1847,7 @@ document.addEventListener('input', ev => {
   const el = ev.target, k = el.dataset && el.dataset.in; if (!k) return;
   if (k === 'co-txt') { S.f.comida.txt = el.value; const box = document.getElementById('co-prev'); if (box) { const h = prevComidaHTML(); if (box.innerHTML !== h) box.innerHTML = h; } return; }
   if (k === 'med-hora') { S.f.med.horas[+el.dataset.i] = el.value; return; }
+  if (k === 'med-primera') { S.f.med.primeraH = el.value; return; }
   if (['sueno-dormir', 'sueno-despertar', 'cfg-home', 'siesta-ini', 'siesta-fin', 'deporte-hora', 'deporte-min'].includes(k)) return;
   if (INP[k]) INP[k](el.value);
 });
@@ -1743,7 +1875,8 @@ function desdeAviso(abrir) { if (!abrir) return; if (abrir === 'inicio') { S.cie
 (function init() {
   if (!DB.cfg.find(r => r.id === 'cfg')) { DB.cfg.push(Object.assign({}, CFG_DEF, { homeTz: tzHere().startsWith('Europe/') || tzHere().startsWith('Atlantic/') ? tzHere() : 'Europe/Madrid', upd: 0 })); guardar(); }
   const h = location.hash.replace('#', '');
-  S.pant = ['hoy', 'registro', 'medicinas', 'patrones', 'consulta', 'ajustes'].includes(h) ? h : 'inicio';
+  try { migrarIntervalos(); } catch (e) { console.error(e); }
+  S.pant = ['semana', 'noche', 'medicinas', 'patrones', 'consulta', 'ajustes'].includes(h) ? h : 'inicio';
   if (h) history.replaceState(null, '', location.pathname);
   repintar();
   SYNC.arrancar();
@@ -1751,7 +1884,7 @@ function desdeAviso(abrir) { if (!abrir) return; if (abrir === 'inicio') { S.cie
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (abierto() || S.pant !== 'inicio') { /* sigue donde estaba */ } repintar(); revisarAviso(); if (SYNC.user) SYNC.subir(); } });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(reg => {
-      const esperar = w => { window.__swEsperando = w; S.nuevaVersion = true; if (S.pant === 'hoy') repintar(); };
+      const esperar = w => { window.__swEsperando = w; S.nuevaVersion = true; if (S.pant === 'inicio' && !abierto()) repintar(); };
       if (reg.waiting && navigator.serviceWorker.controller) esperar(reg.waiting);
       reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) esperar(w); }); });
     }).catch(() => {});
@@ -1760,6 +1893,215 @@ function desdeAviso(abrir) { if (!abrir) return; if (abrir === 'inicio') { S.cie
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.abrir !== undefined) desdeAviso(e.data.abrir); });
   }
 })();
+
+/* =========================================================
+   LAURA 3 · Pantallas: Inicio (Hola, Sena), Mi semana,
+   ¿Qué tal hoy?, Dolor pasado y pastillas «cada X h».
+   ========================================================= */
+function navHTML() {
+  const t = { inicio: 'inicio', hoy: 'inicio', noche: 'inicio', comida: 'inicio', semana: 'semana', diario: 'semana', registro: 'semana', patrones: 'semana', 'patrones-det': 'semana', consulta: 'semana', efecto: 'semana', pasada: 'semana', pasada2: 'semana', distinta: 'semana', dias: 'semana', ajustes: 'semana', medicinas: 'medicinas', med: 'medicinas', tanda: 'medicinas' }[S.pant] || 'inicio';
+  const b = (k, n) => `<button class="${t === k ? 'on' : ''}" data-a="ir" data-v="${k}">${n}</button>`;
+  return `<nav class="tabs" style="grid-template-columns:repeat(3,1fr)">${b('inicio', 'Inicio')}${b('semana', 'Mi semana')}${b('medicinas', 'Medicinas')}</nav>`;
+}
+
+/* ---------- INICIO ---------- */
+function pCasa() {
+  const h = partes(now()).h, hoy = hoyV(), noche = esNoche();
+  const an = anilloHoy(), pct = an.prev ? Math.round(an.hechas / an.prev * 100) : 0;
+  const saludo = h >= 5 && h < 13 ? 'Buenos días' : h >= 21 || h < 5 ? 'Buenas noches' : 'Hola, Sena';
+  let out = `<div class="hola">${LOGO(48)}<div class="t"><small>${fechaLarga(hoy).replace(/ de [a-zé]+$/i, '')} · ${hhmm(now())}</small><h1>${saludo}</h1></div>
+    ${an.prev ? `<div class="ring" style="background:conic-gradient(var(--sky) 0 ${pct}%,var(--sky-t) ${pct}% 100%)"><span>${an.hechas}/${an.prev}</span></div>` : ''}
+</div>`;
+  if (S.nuevaVersion) out += `<button class="luego" data-a="actualizar"><span class="tx"><b>Hay una versión nueva de Laura</b><span>toca para actualizar</span></span></button>`;
+  if (!SYNC.meta.uid) out += `<button class="pill alerta" data-a="ir" data-v="ajustes" style="align-self:flex-start">Conecta tu nube</button>`;
+  else if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') out += `<button class="pill alerta" data-a="ir" data-v="ajustes" style="align-self:flex-start">Activa los avisos</button>`;
+  const pp = puedePinchar(), c = CFG();
+  out += `<div class="cris"><button class="c1" data-a="laura">Laura<small>aviso</small></button><button class="c2" data-a="dolor">Dolor<small>empieza a contar</small></button><button class="c3" data-a="pinchar">Me pincho<small>${c.plumas} plumas · ${pp.n}/2</small></button></div>`;
+  const s = durmiendoAhora();
+  if (s && !s.siesta && (h >= 5 && h < 17) && now() - s.dormir > 2 * HORA) out += heroDespertar(s);
+  else if (s && s.siesta) out += `<div class="h3x"><div class="k"><b>Siesta</b><span>desde las ${hhmm(s.dormir)}</span></div><button class="hbtn" data-a="despertar">Me he despertado</button></div>`;
+  else out += heroPastillas();
+  const ds = diasSinDolor(), dr = diaRec(hoy);
+  out += `<div class="minis"><div class="mini"><small>Sin dolor</small><b>${ds == null ? '—' : plural(ds, 'día', 'días')}</b><span>${ds == null ? 'aún sin crisis apuntadas' : Math.min(ds, 90) + ' de 90 para bajar'}</span></div>
+    <button class="mini q" data-a="ir" data-v="noche"><small>${h >= 19 || h < 5 ? 'Esta noche' : 'Al final del día'}</small><b>${dr.noche ? 'Hecho ✓' : '¿Qué tal hoy?'}</b><span>${dr.noche ? 'toca para cambiarlo' : 'dilo en una frase'}</span></button></div>`;
+  if (!s) {
+    if (h >= 19 || h < 5 || hoy !== dayKey(now())) out += `<button class="lnk" data-a="dormir">${ICON_MOON}Me voy a dormir</button>`;
+    else if (h >= 13) out += `<button class="lnk" data-a="siesta">${ICON_MOON}Me echo la siesta</button>`;
+  } else if (!s.siesta && !(h >= 5 && h < 17 && now() - s.dormir > 2 * HORA)) out += `<span class="lnk">Durmiendo desde las ${hhmm(s.dormir)} · <button data-a="despertar" style="text-decoration:underline;font-weight:800">me he despertado</button></span>`;
+  const E = entradasDia(hoy);
+  if (E.length) out += `<div class="sec"><span class="G" style="font-size:20px">Hoy</span><span class="small">toca para cambiar</span></div><div class="filas">${E.map(filaHTML).join('')}</div>`;
+  if (S.undo) out += `<button class="lnk" data-a="deshacer">Deshacer lo último</button>`;
+  return out;
+}
+function heroDespertar(s) {
+  const dur = x => durTxt(x - s.dormir);
+  return `<div class="h3x"><div class="k"><b>Te fuiste a dormir a las ${hhmm(s.dormir)}</b></div><h2>¿Te acabas de despertar?</h2>
+    <button class="hbtn" data-a="desp-hace" data-v="0">Sí, ahora · ${dur(now())}</button>
+    <div class="meds"><button class="med" data-a="desp-hace" data-v="1"><b>Hace 1 h</b><span>${dur(now() - HORA)}</span></button><button class="med" data-a="desp-hace" data-v="2"><b>Hace 2 h</b><span>${dur(now() - 2 * HORA)}</span></button></div>
+    <div class="lk"><button data-a="sh" data-v="sueno">Otra hora</button></div></div>`;
+}
+function heroPastillas() {
+  // Primero las de horario fijo que queden (si alguna no se ha pasado a «cada X h»)
+  const pf = fijos().length ? pendientesAhora() : [];
+  if (pf.length && pf[0].t < now() + 2 * HORA) return heroHTML({ k: 'toma', s: pf[0] }).replace('class="hero"', 'class="h3x"').replace(/btn sky/g, 'hbtn');
+  const sinP = intervalo().filter(m => m.sin), g = siguientesInt();
+  if (!preventivos().length) return `<div class="h3x"><div class="k"><b>Para empezar</b></div><h2>Añade tus pastillas</h2><span style="color:var(--hero-sub)">Topiramato, verapamilo… y cada cuántas horas. Laura te avisa.</span><button class="hbtn" data-a="ir" data-v="medicinas">Añadir</button></div>`;
+  const offs = sinP.map(m => `<div class="med off"><b>${esc(m.nombre)}</b><span>sin pastillas · <u data-a="ya-tengo" data-v="${m.id}">ya tengo</u></span></div>`).join('');
+  if (!g) return `<div class="h3x"><div class="k"><b>Pastillas</b></div><h2>Sin tomas pendientes</h2><div class="meds">${offs}</div></div>`;
+  const ids = g.meds.map(m => m.id).join(','), tarde = g.due < now() - 20 * MIN, falta = g.due - now();
+  const cuando = tarde ? haceTxt(g.due) : falta <= 2 * MIN ? 'ahora' : hhmm(g.due) + ' · en ' + durTxt(falta);
+  const titulo = tarde ? 'Te tocaba' : falta < 20 * MIN ? 'Ahora toca' : 'Próxima toma';
+  const chips = g.meds.map(m => `<div class="med"><b>${esc(m.nombre)}</b><span>${esc(m.dosis || '')}${m.dosis ? ' · ' : ''}cada ${m.cada} h</span></div>`).join('') + offs;
+  const plural2 = g.meds.length > 1;
+  return `<div class="h3x"><div class="k"><b>${titulo}</b><span>${cuando}</span></div><h2>${esc(lista(g.meds.map(m => m.nombre)))}</h2>
+    ${chips ? `<div class="meds">${chips}</div>` : ''}
+    ${tarde ? `<button class="hbtn" data-a="int-hora" data-v="${ids}">${plural2 ? 'Me las tomé' : 'Me la tomé'} a las ${hhmm(g.due)}</button><button class="hbtn hsec" data-a="int-tomar" data-v="${ids}">${plural2 ? 'Me las tomo' : 'Me la tomo'} ahora</button>`
+      : `<button class="hbtn" data-a="int-tomar" data-v="${ids}">${plural2 ? 'Tomadas' : 'Tomada'}</button>`}
+    <div class="lk"><button data-a="int-otra" data-v="${ids}">A otra hora</button><button data-a="int-olvide" data-v="${ids}">Se me olvidó</button></div></div>`;
+}
+
+/* ---------- MI SEMANA ---------- */
+function pSemana() {
+  const hoy = hoyV(), dias = [...Array(7)].map((_, i) => sumarDias(hoy, i - 6)), ds = diasSinDolor();
+  const dcr = new Set(crisisL().map(x => diaVivido(x.t)));
+  const L = d => 'LMXJVSD'[(new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7];
+  let out = `<div class="top"><span class="G h1">Mi semana</span><span class="small">${fechaCorta(dias[0])} – ${fechaCorta(hoy)}</span></div>`;
+  out += `<div class="h3x"><div class="k"><b>Sin dolor</b></div><span class="G" style="font-size:54px;line-height:1">${ds == null ? '—' : plural(ds, 'día', 'días')}</span><div class="bar" style="background:var(--hero-chip)"><i style="width:${Math.min(100, Math.round((ds || 0) / 90 * 100))}%;background:var(--hero-btn)"></i></div><span style="color:var(--hero-sub);font-weight:700">${Math.min(ds || 0, 90)} de los 90 para poder bajar el verapamilo</span></div>`;
+  let g = `<div class="g7" style="color:var(--sub)"><span></span>${dias.map(d => `<span style="text-align:center">${L(d)}</span>`).join('')}</div>`;
+  g += `<div class="g7"><span>Dolor</span>${dias.map(d => `<span class="dt ${dcr.has(d) ? 'cr' : ''}"></span>`).join('')}</div>`;
+  intervalo().forEach(m => { g += `<div class="g7"><span>${esc(m.nombre)}</span>${dias.map(d => `<span class="dt ${estadoIntDia(m, d)}"></span>`).join('')}</div>`; });
+  out += `<div class="card">${g}<span class="small">Color: tomadas · rojo: alguna olvidada · rayas: sin pastillas</span></div>`;
+  const notas = [];
+  intervalo().forEach(m => { const a = adherenciaInt(m, 7); if (m.sin) notas.push(`Sin ${m.nombre.toLowerCase()} desde el ${fechaLarga(diaVivido(m.sin)).split(' ')[0].toLowerCase()} (${plural(Math.max(1, Math.round((now() - m.sin) / DIA)), 'día', 'días')}). Queda apuntado en el informe.`); else if (a.mal) notas.push(`${m.nombre}: ${plural(a.mal, 'toma olvidada', 'tomas olvidadas')} esta semana.`); });
+  const nc = crisisL().filter(x => x.t > now() - 7 * DIA).length;
+  notas.unshift(nc ? `${plural(nc, 'crisis', 'crisis')} esta semana.` : 'Ninguna crisis esta semana.');
+  out += `<div class="card" style="background:var(--sky-s);border-color:var(--sky-t)"><span style="font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--sky)">PARA EL NEURÓLOGO</span><span style="font-weight:700;line-height:1.45">${notas.map(esc).join('<br>')}</span></div>`;
+  out += `<div class="sx" style="grid-template-columns:1fr 1fr"><button data-a="ir" data-v="pasada">+ Dolor pasado</button><button data-a="ir" data-v="efecto">+ Efecto secundario</button><button data-a="ir" data-v="diario">Diario</button><button data-a="ir" data-v="patrones">Patrones</button><button data-a="ir" data-v="consulta">Informe</button><button data-a="ir" data-v="ajustes">Ajustes</button></div>`;
+  return out;
+}
+
+/* ---------- ¿QUÉ TAL HOY? ---------- */
+const MOMENTOS_RE = [['Desayuno', /\b(desayun\w*|por la mañana|de mañana)\b/i], ['Comida', /\b(a mediod[ií]a|comid[ao]|com[ií]|almuerz\w*|para comer|de comer)\b/i], ['Merienda', /\b(merend\w*|merienda|por la tarde)\b/i], ['Cena', /\b(cen[ée]|cena(do)?|por la noche|de noche|para cenar)\b/i]];
+function repartirDia(txt) {
+  const t = String(txt || '').trim(); if (!t) return [];
+  const marcas = [];
+  MOMENTOS_RE.forEach(([m, re]) => { const r = new RegExp(re.source, 'gi'); let x; while ((x = r.exec(t))) marcas.push({ i: x.index, fin: x.index + x[0].length, m }); });
+  marcas.sort((a, b) => a.i - b.i);
+  const trozos = [];
+  if (!marcas.length) return [{ m: momentoPorHora(partes(now()).h) === 'Cena' || partes(now()).h >= 20 ? 'Comida del día' : momentoPorHora(partes(now()).h), txt: t }];
+  if (marcas[0].i > 0) trozos.push({ m: marcas[0].m === 'Desayuno' ? 'Desayuno' : 'Desayuno', txt: t.slice(0, marcas[0].i) });
+  marcas.forEach((k, j) => trozos.push({ m: k.m, txt: t.slice(k.fin, j + 1 < marcas.length ? marcas[j + 1].i : t.length) }));
+  const res = {}; trozos.forEach(x => { const s = x.txt.replace(/^[\s,.:;y]+|[\s,.:;]+$/g, '').replace(/^(he|hemos)\s+(comido|cenado|desayunado|merendado)\s*/i, ''); if (s.length > 1) res[x.m] = (res[x.m] ? res[x.m] + ', ' : '') + s; });
+  return Object.keys(res).map(m => ({ m, txt: res[m] }));
+}
+const CHIPS_NOCHE = [['Bolo', 'Bolo'], ['Viaje', 'Vuelo'], ['Alcohol', 'Alcohol'], ['Estrés', 'Estrés'], ['Siesta', 'Siesta'], ['Deporte', 'Deporte'], ['Poca agua', '_agua'], ['Fumé más', 'Fumé más de lo normal'], ['Dormí fuera', 'Dormí fuera']];
+function pNoche() {
+  const d = S.f.nocheDia || hoyV(), dr = diaRec(d);
+  const f = S.f.noche = S.f.noche && S.f.noche.d === d ? S.f.noche : { d, txt: dr.resumenComida || '', chips: (dr.chips || []).slice(), agua: dr.agua, animo: dr.animo };
+  const rep = repartirDia(f.txt);
+  return `<button class="back" data-a="ir" data-v="inicio">‹ Volver</button>
+  <span class="G" style="font-size:34px;line-height:1.05;padding:0 6px">¿Qué tal ${d === hoyV() ? 'hoy' : 'el ' + fechaLarga(d).split(' ')[0].toLowerCase()}?</span><span class="small" style="padding:0 6px;font-size:15px;font-weight:700">Un minuto y te dejo en paz hasta mañana.</span>
+  <div class="card"><span class="G h3">¿Qué has comido?</span><textarea class="f" rows="3" data-in="no-txt" placeholder="café y tostada, a mediodía lentejas y por la noche pizza con una cerveza" style="font-size:17px">${esc(f.txt)}</textarea>
+    <span class="row small">${ic('mic', 16, 'var(--sub)')}Dilo todo de una vez con el micro del teclado</span><div id="no-prev" class="rparse">${rep.map(x => `<span>${esc(x.m)}</span><span>${esc(lista((partirComida(x.txt).items).concat(partirComida(x.txt).bebidas)).toLowerCase())}</span>`).join('')}</div></div>
+  <div class="card"><span class="G h3">¿Ha pasado algo?</span><div class="chips">${CHIPS_NOCHE.map(([t, v]) => { const on = v === '_agua' ? f.agua === 'Poca' : f.chips.includes(v); return `<button class="chip ${on ? 'on' : ''}" data-a="no-chip" data-v="${v}">${t}</button>`; }).join('')}</div></div>
+  <div class="card"><span class="G h3">¿Cómo estás?</span><div class="sx" style="grid-template-columns:repeat(3,1fr)">${['Bien', 'Regular', 'Mal'].map(a => `<button class="${f.animo === a ? 'on' : ''}" data-a="no-animo" data-v="${a}">${a}</button>`).join('')}</div></div>
+  <button class="luego" data-a="ir" data-v="pasada" style="background:#3A2A1C;color:#F6D3A3"><span class="tx"><b style="color:#F6D3A3">¿Te dolió y no lo apuntaste?</b></span><span style="font-weight:800">Apuntar ›</span></button>
+  <button class="btn" style="background:var(--on);color:var(--on-fg)" data-a="no-guardar">Guardar el día</button>`;
+}
+function previewNoche() { return repartirDia(S.f.noche.txt).map(x => `<span>${esc(x.m)}</span><span>${esc(lista(partirComida(x.txt).items.concat(partirComida(x.txt).bebidas)).toLowerCase())}</span>`).join(''); }
+const HORA_MOM = { Desayuno: '09:30', Comida: '14:30', Merienda: '18:00', Cena: '22:00', 'Comida del día': '15:00' };
+function guardarNoche() {
+  const f = S.f.noche, el = document.querySelector('[data-in="no-txt"]'); if (el) f.txt = el.value;
+  const d = f.d;
+  vivos('comidas').filter(r => r.deNoche === d).forEach(r => borrar('comidas', r.id));
+  repartirDia(f.txt).forEach(x => { const p = partirComida(x.txt); if (!p.items.length && !p.bebidas.length) return;
+    const mom = x.m === 'Comida del día' ? 'Comida' : x.m, yaHay = vivos('comidas').some(r => !r.deNoche && r.momento === mom && diaVivido(r.t) === d);
+    if (yaHay) return;
+    let t = epochVivido(d, horaHabitual(mom) || HORA_MOM[x.m]); if (t > now()) t = now();
+    poner('comidas', { id: uid(), t, tz: tzHere(), momento: mom, items: p.items, bebidas: p.bebidas, vig: vigiladosDe(p.items.concat(p.bebidas)), deNoche: d, aprox: true }); });
+  setDia(d, { chips: f.chips, agua: f.agua || diaRec(d).agua, animo: f.animo || diaRec(d).animo, resumenComida: f.txt, noche: now() });
+  S.f.noche = null; S.f.nocheDia = null; ir('inicio'); toast('Día guardado. Hasta mañana');
+}
+
+/* ---------- DOLOR PASADO (cuatro toques) ---------- */
+function pPasada() {
+  const hoy = hoyV(), f = S.f.p2 = S.f.p2 || { dia: hoy, franja: '', hora: '', pinche: '', dura: '' };
+  const dias = [...Array(6)].map((_, i) => sumarDias(hoy, -i));
+  const nom = d => d === hoy ? 'Hoy' : d === sumarDias(hoy, -1) ? 'Ayer' : cap(fechaLarga(d).split(' ')[0].slice(0, 3));
+  const sx = (opts, sel, a) => `<div class="sx" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, t]) => `<button class="${sel === v ? 'on' : ''}" data-a="${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const resumen = [nom(f.dia).toLowerCase(), f.hora ? 'a las ' + f.hora : f.franja ? 'por la ' + f.franja.toLowerCase().replace('madrugada', 'madrugada') : ''].filter(Boolean).join(' ');
+  return `<button class="back" data-a="ir" data-v="${S.volverA || 'semana'}">‹ Volver</button>
+  <span class="G" style="font-size:32px;line-height:1.05;padding:0 6px">Dolor que no apuntaste</span><span class="small" style="padding:0 6px;font-size:15px;font-weight:700">Cuatro toques. Lo que no recuerdes, déjalo.</span>
+  <div class="card"><span class="G h3">¿Qué día?</span>${sx(dias.map(d => [d, nom(d)]), f.dia, 'p2-dia')}</div>
+  <div class="card"><span class="G h3">¿A qué hora, más o menos?</span>${sx([['Madrugada', 'Madrugada'], ['Mañana', 'Mañana'], ['Tarde', 'Tarde'], ['Noche', 'Noche']], f.franja, 'p2-franja')}<label class="tm">o la hora exacta<input type="time" value="${f.hora}" data-in="p2-hora"></label></div>
+  <div class="card"><span class="G h3">¿Te pinchaste?</span>${sx([['si', 'Sí'], ['no', 'No']], f.pinche, 'p2-pinche')}</div>
+  <div class="card"><span class="G h3">¿Cuánto duró?</span>${sx([['20', '< 30 min'], ['45', '30–60 min'], ['90', '+ de 1 h']], f.dura, 'p2-dura')}</div>
+  <button class="btn" style="background:var(--on);color:var(--on-fg)" data-a="p2-guardar">Guardar · ${esc(resumen)}</button>
+  <button class="lnk" data-a="ir" data-v="pasada-detalle">Apuntarlo con todo detalle</button>`;
+}
+const FRANJA_H = { Madrugada: '04:00', Mañana: '10:00', Tarde: '17:00', Noche: '22:00' };
+function guardarPasada2() {
+  const f = S.f.p2, tz = tzHere();
+  const hora = f.hora || FRANJA_H[f.franja] || '17:00';
+  let t = epochVivido(f.dia, hora, tz); if (t > now()) t = now() - 30 * MIN;
+  const dur = (+f.dura || 30) * MIN;
+  const e = { id: uid(), creado: now(), pasado: true, aprox: !f.hora, tz, lado: CFG().lado, dolor: t, pinchazos: f.pinche === 'si' ? [t + 5 * MIN] : [], fin: t + dur, como: 'siempre' };
+  poner('eventos', e);
+  if (f.pinche === 'si' && CFG().plumas > 0) setCfg({ plumas: CFG().plumas - 1 });
+  S.f.p2 = null; ir(S.volverA || 'semana'); toast('Dolor apuntado' + (f.pinche === 'si' ? ' · una pluma menos' : ''));
+}
+
+/* ---------- MEDICINAS: cada X horas y «me he quedado sin» ---------- */
+function medsIntHTML() {
+  return intervalo().map(m => {
+    const due = proximaInt(m), u = tomasInt(m).filter(t => t.estado !== 'olvidada').pop();
+    return `<div class="card"><div class="between"><span class="G" style="font-size:22px">${esc(m.nombre)}</span><button class="small" data-a="med-editar" data-v="${m.id}" style="font-weight:800">${esc(m.dosis || 'Editar')} ›</button></div>
+      <div class="sx" style="grid-template-columns:repeat(4,1fr)">${[6, 8, 12, 24].map(hh => `<button class="${m.cada === hh ? 'on' : ''}" data-a="med-cada" data-v="${m.id}|${hh}">Cada ${hh} h</button>`).join('')}</div>
+      ${m.sin ? '' : `<span class="small" style="font-size:14px">${u ? 'Última: ' + cuandoDia(diaVivido(u.t)).toLowerCase() + ' a las ' + hhmm(u.t) + ' → ' : ''}siguiente ${due ? (diaVivido(due) === hoyV() ? 'a las ' + hhmm(due) : cuandoDia(diaVivido(due)).toLowerCase() + ' a las ' + hhmm(due)) : '—'}</span>`}
+      <div class="between" style="background:var(--chip);border-radius:16px;padding:10px 12px;font-weight:800"><span>Me he quedado sin</span><button class="chip ${m.sin ? 'on' : ''}" data-a="${m.sin ? 'ya-tengo' : 'me-quede-sin'}" data-v="${m.id}" style="min-height:36px">${m.sin ? 'Sí · desde ' + cuandoDia(diaVivido(m.sin)).toLowerCase() : 'No'}</button></div>
+      ${m.sin ? '<span class="small">Avisos en pausa. Cuando lo tengas, toca «Sí» para quitarlo.</span>' : ''}</div>`;
+  }).join('');
+}
+
+/* ---------- Acciones ---------- */
+Object.assign(ACC, {
+  'int-tomar': v => { const ids = v.split(','); guardarUndoToma(); tomarInt(ids, now(), 'tomada'); repintar(); const g = siguientesInt(); toast(g ? 'Siguiente: ' + lista(g.meds.map(m => m.nombre)).toLowerCase() + ' a las ' + hhmm(g.due) : 'Apuntada', true); },
+  'int-hora': v => { const ids = v.split(','); guardarUndoToma(); ids.forEach(id => { const m = porId('meds', id); tomarInt([id], proximaInt(m), 'tomada'); }); repintar(); const g = siguientesInt(); toast(g ? 'Siguiente a las ' + hhmm(g.due) : 'Apuntada', true); },
+  'int-olvide': v => { const ids = v.split(','); guardarUndoToma(); ids.forEach(id => { const m = porId('meds', id); const p = proximaInt(m); tomarInt([id], p, 'olvidada'); }); repintar();
+    S.sheet = () => `<span class="G h3">Apuntado como no tomada</span><span style="font-size:15px;line-height:1.5">No tomes el doble en la siguiente para compensar. Si dudas entre tomarla ahora o esperar a la siguiente, mira el prospecto o pregunta en la farmacia.</span><button class="btn" data-a="cerrar-sheet">Entendido</button>`; repintar(); },
+  'int-otra': v => { S.f.intOtra = v; S.sheet = () => `<span class="G h3">¿A qué hora te la tomaste?</span><label class="tm">Hora<input type="time" value="${hhmm(now())}" data-in="int-otra-h"></label><button class="btn" data-a="int-otra-ok">Guardar</button><button class="btn light" data-a="cerrar-sheet">Cancelar</button>`; repintar(); },
+  'int-otra-ok': () => { const el = document.querySelector('[data-in="int-otra-h"]'); if (!el || !el.value) return; let t = epochVivido(hoyV(), el.value); if (t > now() + 5 * MIN) t -= DIA; guardarUndoToma(); tomarInt(S.f.intOtra.split(','), t, 'tomada'); S.sheet = null; repintar(); const g = siguientesInt(); toast(g ? 'Siguiente a las ' + hhmm(g.due) : 'Apuntada', true); },
+  'me-quede-sin': v => { const m = porId('meds', v); if (!m) return; m.sin = now(); poner('meds', m); S.mantenerScroll = true; repintar(); toast('Avisos de ' + m.nombre.toLowerCase() + ' en pausa'); },
+  'ya-tengo': v => { const m = porId('meds', v); if (!m || !m.sin) return; m.sinHist = (m.sinHist || []).concat([[m.sin, now()]]); delete m.sin; m.primera = now(); poner('meds', m); S.mantenerScroll = true; repintar(); toast('Bien. Te toca ya: ' + m.nombre.toLowerCase()); },
+  'med-cada': v => { const [id, hh] = v.split('|'); const m = porId('meds', id); if (!m) return; m.cada = +hh; poner('meds', m); S.mantenerScroll = true; repintar(); },
+  'desp-hace': v => { const s = durmiendoAhora(); if (!s) return; guardarUndo('suenos', s.id); s.despertar = now() - (+v || 0) * HORA; poner('suenos', s); repintar(); toast('Buenos días · ' + durTxt(s.despertar - s.dormir) + ' de sueño', true); },
+  'no-chip': v => { const f = S.f.noche; if (v === '_agua') f.agua = f.agua === 'Poca' ? '' : 'Poca'; else f.chips = f.chips.includes(v) ? f.chips.filter(x => x !== v) : f.chips.concat(v); const el = document.querySelector('[data-in="no-txt"]'); if (el) f.txt = el.value; S.mantenerScroll = true; repintar(); },
+  'no-animo': v => { const f = S.f.noche; f.animo = f.animo === v ? '' : v; const el = document.querySelector('[data-in="no-txt"]'); if (el) f.txt = el.value; S.mantenerScroll = true; repintar(); },
+  'no-guardar': () => guardarNoche(),
+  'p2-dia': v => { S.f.p2.dia = v; S.mantenerScroll = true; repintar(); },
+  'p2-franja': v => { S.f.p2.franja = v; S.f.p2.hora = ''; S.mantenerScroll = true; repintar(); },
+  'p2-pinche': v => { S.f.p2.pinche = v; S.mantenerScroll = true; repintar(); },
+  'p2-dura': v => { S.f.p2.dura = v; S.mantenerScroll = true; repintar(); },
+  'p2-guardar': () => guardarPasada2()
+});
+const irViejo = ACC.ir;
+ACC.ir = v => { if (v === 'hoy') v = 'inicio'; if (v === 'pasada') { S.volverA = S.pant === 'noche' ? 'noche' : 'semana'; S.f.p2 = null; } if (v === 'pasada-detalle') v = 'pasada2'; irViejo(v); };
+function guardarUndoToma() { S.undo = { col: 'tomas-multi', antes: null, desde: DB.tomas.length }; }
+const deshacerViejo = ACC.deshacer;
+ACC.deshacer = () => { if (S.undo && S.undo.col === 'tomas-multi') { DB.tomas.slice(S.undo.desde).forEach(t => borrar('tomas', t.id)); S.undo = null; repintar(); toast('Deshecho'); return; } deshacerViejo && deshacerViejo(); };
+
+/* Si estabas durmiendo y por la mañana usas la app para otra cosa, apunto que te has despertado */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a; if (['desp-hace', 'despertar', 'sh', 'cerrar-sheet', 'dormir', 'ir'].includes(a)) return;
+  const s = durmiendoAhora(), h = partes(now()).h;
+  if (s && !s.siesta && h >= 5 && h < 17 && now() - s.dormir > 3 * HORA) { s.despertar = now(); poner('suenos', s); setTimeout(() => toast('Buenos días · apunto que te has despertado a las ' + hhmm(now())), 1800); }
+}, true);
+document.addEventListener('input', ev => {
+  const el = ev.target, k = el.dataset && el.dataset.in; if (!k) return;
+  if (k === 'no-txt' && S.f.noche) { S.f.noche.txt = el.value; const b = document.getElementById('no-prev'); if (b) b.innerHTML = previewNoche(); }
+  if (k === 'p2-hora' && S.f.p2) { S.f.p2.hora = el.value; S.f.p2.franja = ''; }
+});
 
 </script>
 </body>
