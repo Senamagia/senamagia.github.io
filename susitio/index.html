@@ -172,7 +172,7 @@ body.imprimiendo #imprimir{display:block;background:#fff}
    se borra queda marcado como borrado: así mañana se pueden
    juntar los datos de Sena y Sara en la nube sin perder nada.
    ========================================================= */
-const VERSION = '2.10.3';
+const VERSION = '2.10.4';
 const KEY = 'susitio-datos';
 const KEY_YO = 'susitio-yo';
 
@@ -503,6 +503,7 @@ function vistaHoy() {
   if (sh.length) h += `<button class="mini" data-a="reg" data-reg="sintoma" style="background:#FCE8E6"><span class="ico" style="background:#B3261E;color:#fff;font-weight:800;font-size:20px">!</span><span class="col grow"><span class="tiny b" style="color:#8C1D18;text-transform:uppercase;letter-spacing:.05em">Hoy</span>${sh.map(x => `<span class="b" style="font-size:16px;color:#5C1410">${esc(x.hora || '')} ${esc(textoSintoma(x))}</span>`).join('')}${v7 > 1 ? `<span class="small b" style="color:#8C1D18">${v7} vómitos en los últimos 7 días</span>` : ''}</span>${I.chev}</button>`;
   if (esMalo(f)) h += pistasHTML(f, 'Posibles pistas de hoy', 'cacas');
   else if (esMalo(addDays(f, -1))) h += pistasHTML(addDays(f, -1), 'Ayer fue un día malo: posibles pistas', 'cacas');
+  h += preguntaTransicion(f);
   if (comePoco(addDays(f, -1))) h += pistasHTML(addDays(f, -1), 'Ayer comió poco: posibles pistas', 'come');
   h += cierreHTML(f);
   // Resto de tomas
@@ -807,6 +808,29 @@ function formComida() {
       <div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">${APETITO.map(([k, l]) => `<button data-a="apetito" data-v="${k}" aria-pressed="${ap && ap.valor === k}">${l}</button>`).join('')}</div>
     </div>
   </section>`;
+}
+// La transición se da cuenta sola: si no hay comidas apuntadas con el alimento nuevo, pregunta si pausar; si vuelve a aparecer, pregunta si seguir
+const llevaAlim = (c, t) => !!t && claveAlim(c.que).includes(claveAlim(t.alimento));
+const diaSinAlim = (d, t) => { const l = vivos('comidas').filter(c => c.fecha === d); return l.length > 0 && !l.some(c => llevaAlim(c, t)); };
+function preguntaTransicion(f) {
+  const t = transicion(); if (!t) return '';
+  let no = {}; try { no = JSON.parse(localStorage.getItem('susitio-trans-no') || '{}'); } catch (e) {}
+  if (!enPausa(t, f)) {
+    const ayer = addDays(f, -1);
+    if (ayer < t.desde || !diaSinAlim(ayer, t) || no[f] === 'pausa') return '';
+    let desde = ayer; for (let k = 0; k < 10; k++) { const d = addDays(desde, -1); if (d < t.desde || !diaSinAlim(d, t)) break; desde = d; }
+    const n = diffDays(f, desde);
+    return `<section class="card col" style="gap:10px;border:2px solid #F2D9B0"><span class="b" style="font-size:17px">¿Pausamos la transición?</span><span class="small">${n === 1 ? 'Ayer no hay' : 'Desde el ' + fCorta(desde) + ' no hay'} ninguna comida apuntada con ${esc(t.alimento)}. Si no se le está dando, la pauso para que no siga contando días ni subiendo gramos.</span>
+      <button class="btn btn-teal" data-a="trans-auto-pausa" data-f="${desde}">Sí, sin ${esc(t.alimento)} desde el ${fCorta(desde)}</button>
+      <button class="btn btn-line" data-a="trans-no" data-v="pausa">Sí que comió, se me olvidó apuntarlo</button></section>`;
+  }
+  const vuelve = vivos('comidas').filter(c => c.fecha >= t.pausa.desde && c.fecha <= f && llevaAlim(c, t)).sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.hora || '').localeCompare(a.hora || ''))[0];
+  if (!vuelve || no[f] === 'sigue') return '';
+  const mg = RE_GRAMOS.exec(vuelve.que || ''), g = mg ? num(mg[2]) : (t.pausa.antes != null ? Math.max(0, t.pausa.antes - (t.paso || 1)) : t.inicio);
+  return `<section class="card col" style="gap:10px;border:2px solid var(--teal-s)"><span class="b" style="font-size:17px">Ha vuelto a comer ${esc(t.alimento)}</span><span class="small">El ${fCorta(vuelve.fecha)} está apuntado «${esc(vuelve.que)}». ¿Seguimos con la transición desde ese día?</span>
+    <label class="lbl">Seguir con (g)<input class="field" inputmode="decimal" id="trans-auto-g" value="${g != null ? fNum(g) : ''}"></label>
+    <button class="btn btn-teal" data-a="trans-auto-sigue" data-f="${vuelve.fecha}">Sí, seguir la transición</button>
+    <button class="btn btn-line" data-a="trans-no" data-v="sigue">Ahora no</button></section>`;
 }
 function transCard(f) {
   const t = transicion();
@@ -1882,6 +1906,9 @@ document.addEventListener('click', e => {
     case 'trans-guardar': { const F = S.form; const r = { id: 'transicion', alimento: (F.alimento || '').trim(), desde: F.desde, inicio: num(F.inicio), paso: num(F.paso), cada: parseInt(F.cada, 10), hasta: num(F.hasta), activa: true, autor: yo() };
       if (!r.alimento || !r.desde || r.inicio == null || r.paso == null || !(r.cada > 0)) { toast('Rellena alimento, día, gramos, cuánto sube y cada cuántos días'); break; }
       poner('ajustes', r); cerrarSheet(); repintar(); toast('Transición guardada'); break; }
+    case 'trans-auto-pausa': { const t = transicion(); if (t) poner('ajustes', Object.assign({}, t, { pausa: { desde: d.f, antes: gramosTransicion(addDays(d.f, -1)), nota: 'Sin ' + t.alimento + ' apuntado' } })); repintar(); toast('Transición en pausa desde el ' + fCorta(d.f)); break; }
+    case 'trans-auto-sigue': { const t = transicion(); const el = document.getElementById('trans-auto-g'); const g = el ? num(el.value) : null; if (!t || g == null) { toast('Pon los gramos'); break; } const r = Object.assign({}, t, { desde: d.f, inicio: g, pausas: (t.pausas || []).concat([Object.assign({}, t.pausa, { hasta: addDays(d.f, -1) })]) }); delete r.pausa; poner('ajustes', r); repintar(); toast('Transición en marcha: ' + fNum(g) + ' g desde el ' + fCorta(d.f)); break; }
+    case 'trans-no': { let no = {}; try { no = JSON.parse(localStorage.getItem('susitio-trans-no') || '{}'); } catch (e) {} no = { [hoy()]: d.v }; try { localStorage.setItem('susitio-trans-no', JSON.stringify(no)); } catch (e) {} repintar(); break; }
     case 'trans-pausa': { const t = transicion(); if (t) poner('ajustes', Object.assign({}, t, { pausa: { desde: hoy(), antes: gramosTransicion(addDays(hoy(), -1)), nota: 'Prueba sin ' + t.alimento } })); cerrarSheet(); repintar(); toast('Transición en pausa'); break; }
     case 'trans-reanudar': { const t = transicion(); const el = document.getElementById('trans-reanudar-g'); const g = el ? num(el.value) : null; if (!t || g == null) { toast('Pon los gramos'); break; } const r = Object.assign({}, t, { desde: hoy(), inicio: g, cada: Math.max(t.cada || 2, 3), pausas: (t.pausas || []).concat([Object.assign({}, t.pausa, { hasta: addDays(hoy(), -1) })]) }); delete r.pausa; poner('ajustes', r); repintar(); toast('Vuelve con ' + fNum(g) + ' g de ' + t.alimento + ', subiendo cada ' + r.cada + ' días'); break; }
     case 'trans-fin': { const t = transicion(); if (t) poner('ajustes', Object.assign({}, t, { activa: false, fin: hoy() })); cerrarSheet(); repintar(); toast('Transición terminada'); break; }
