@@ -172,7 +172,7 @@ body.imprimiendo #imprimir{display:block;background:#fff}
    se borra queda marcado como borrado: así mañana se pueden
    juntar los datos de Sena y Sara en la nube sin perder nada.
    ========================================================= */
-const VERSION = '2.10.5';
+const VERSION = '2.10.6';
 const KEY = 'susitio-datos';
 const KEY_YO = 'susitio-yo';
 
@@ -1020,7 +1020,8 @@ function graficaPeso(desde, hasta, map) {
   const cs = vivos('cambios').sort((a, b) => a.fecha.localeCompare(b.fecha));
   const dietas = cs.filter(ES_DIETA);
   const meds = cs.filter(c => ES_MED(c) && c.fecha >= desde && c.fecha <= hasta);
-  const W = 326, x0 = 34, x1 = W - 4, yD = 2, yM = 30, yT = 60, yB = 196, yS = 212, H = N <= 10 ? 250 : 234;
+  // con muchos días la gráfica se hace más ancha y se desliza con el dedo (unos 12 px por día)
+  const ancha = N > 30, W = ancha ? 34 + N * 12 : 326, x0 = 34, x1 = W - 4, yD = 2, yM = 30, yT = 60, yB = 196, yS = 212, H = N <= 10 ? 250 : 250;
   // Escala fija: mínimo 80 g de alto, en pasos de 20 g, para que 5 g no parezcan un drama
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
   const mid = (lo + hi) / 2, span = Math.max(80, hi - lo + 30);
@@ -1033,7 +1034,7 @@ function graficaPeso(desde, hasta, map) {
   const corta = (n, k) => n.length > k ? n.slice(0, Math.max(1, k - 1)) + '…' : n;
   // Qué comía antes del primer cambio de dieta: lo que más se ha apuntado en Comida en esos días
   const comidaDe = (a, b) => { const c = {}; vivos('comidas').forEach(x => { const k = (x.que || '').trim(); if (k && x.fecha >= a && x.fecha <= b) c[k] = (c[k] || 0) + 1; }); const l = Object.entries(c).sort((x, y) => y[1] - x[1]); return l.length ? l[0][0] : null; };
-  let s = `<svg role="img" aria-label="Peso de Susi del ${fCorta(desde)} al ${fCorta(hasta)}, pesada a pesada, con la dieta, la medicación y cómo fue cada día" width="100%" viewBox="0 0 ${W} ${H}" style="display:block">`;
+  let s = `<svg role="img" aria-label="Peso de Susi del ${fCorta(desde)} al ${fCorta(hasta)}, pesada a pesada, con la dieta, la medicación y cómo fue cada día" width="${ancha ? W : '100%'}" ${ancha ? `height="${H}"` : ''} viewBox="0 0 ${W} ${H}" style="display:block">`;
   // Carril de dieta
   s += `<text x="0" y="${yD + 14}" font-size="10" font-weight="800" fill="#6E625A">DIETA</text>`;
   const tramos = [];
@@ -1046,6 +1047,7 @@ function graficaPeso(desde, hasta, map) {
     const a = XF(t.desde), b = i + 1 < tramos.length ? XF(tramos[i + 1].desde) : x1;
     s += `<rect x="${a.toFixed(1)}" y="${yD}" width="${Math.max(2, b - a - 1).toFixed(1)}" height="20" rx="6" fill="${COLD[i % COLD.length]}"/>`;
     if (b - a > 28) s += `<text x="${(a + 6).toFixed(1)}" y="${yD + 14}" font-size="11" font-weight="800" fill="#2A2320">${esc(corta(t.nombre, Math.floor((b - a - 10) / 6.2)))}</text>`;
+    if (ancha && b - a > 330) s += `<text x="${(b - 8).toFixed(1)}" y="${yD + 14}" text-anchor="end" font-size="11" font-weight="800" fill="#2A2320">${esc(corta(t.nombre, 45))}</text>`;
     if (t.cambio) s += `<line x1="${a.toFixed(1)}" x2="${a.toFixed(1)}" y1="${yD}" y2="${yB}" stroke="#1D6B66" stroke-width="2.5"/>`;
   });
   // Carril de medicación
@@ -1079,8 +1081,19 @@ function graficaPeso(desde, hasta, map) {
     if (d && d.vomitos) s += `<path d="M${(x + cw / 2 - 6).toFixed(1)} ${yS - 3} L${(x + cw / 2 + 6).toFixed(1)} ${yS - 3} L${(x + cw / 2).toFixed(1)} ${yS - 14} Z" fill="#B3261E"/>`;
     if (N <= 10) s += `<text x="${(x + cw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#6E625A">${fCorta(addDays(desde, k))}</text>`;
   }
-  if (N > 10) s += `<text x="${x0}" y="${H - 4}" font-size="11" fill="#6E625A">${fCorta(desde)}</text><text x="${x1}" y="${H - 4}" text-anchor="end" font-size="11" fill="#6E625A">hoy</text>`;
+  if (N > 10) {
+    // una fecha cada semana (los lunes), y «hoy» al final
+    for (let k = 0; k < N; k++) { const d = addDays(desde, k); if (dow(d) === 0 && k < N - 3) s += `<line x1="${XD(k).toFixed(1)}" x2="${XD(k).toFixed(1)}" y1="${yS + 20}" y2="${yS + 24}" stroke="#B9A994"/><text x="${XD(k).toFixed(1)}" y="${H - 4}" font-size="11" fill="#6E625A">${fCorta(d)}</text>`; }
+    if (dow(desde) !== 0) s += `<text x="${x0}" y="${H - 4}" font-size="11" fill="#6E625A">${fCorta(desde)}</text>`;
+    s += `<text x="${x1}" y="${H - 4}" text-anchor="end" font-size="11" font-weight="700" fill="#2A2320">hoy</text>`;
+  }
   s += `</svg>`;
+  if (ancha) {
+    // el eje de la izquierda (gramos, dieta, medicación) se queda fijo mientras se desliza la gráfica
+    let eje = `<svg aria-hidden="true" width="${x0}" height="${H}" viewBox="0 0 ${x0} ${H}" style="position:absolute;left:0;top:0;background:var(--card);pointer-events:none"><text x="0" y="${yD + 14}" font-size="10" font-weight="800" fill="#6E625A">DIETA</text><text x="0" y="${yM + 13}" font-size="10" font-weight="800" fill="#6E625A">MED.</text>`;
+    for (let v = lo + 20; v < hi; v += 20) eje += `<text x="${x0 - 5}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6E625A">${v}</text>`;
+    s = `<div style="position:relative;margin:0 -4px"><div class="graf-ancha" style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px">${s}</div>${eje}</svg></div><span class="tiny muted">Desliza a la izquierda para ver los días anteriores.</span>`;
+  }
   s += `<div class="row tiny muted" style="gap:12px;flex-wrap:wrap"><span class="row" style="gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#2E9E5B"></span>Bueno</span><span class="row" style="gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#F2B33D"></span>Regular</span><span class="row" style="gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#C8382F"></span>Malo</span><span class="row" style="gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#EFE7DD"></span>Sin apuntar</span><span class="row" style="gap:4px"><span style="width:9px;height:9px;border-radius:9px;border:2px solid #2A2320;background:#fff"></span>Acababa de comer o de hacer caca</span></div>`;
   // Leyenda: qué pasó en cada marca, con el peso antes y después
   const media = (a, b) => { const v = []; for (let f = a; f <= b; f = addDays(f, 1)) { const d = map[f]; if (d) v.push(...d.pesos); } return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
@@ -1776,6 +1789,7 @@ function pintar() {
   else if (S.tab === 'med') h = vistaMed();
   else if (S.tab === 'diario') h = vistaDiario();
   app.innerHTML = h;
+  finGraficas();
   document.getElementById('tabs').innerHTML = [
     ['hoy', 'Hoy', I.home], ['prog', 'Progreso', I.prog], ['reg', '', ''], ['med', 'Medicación', I.med], ['diario', 'Diario', I.diario]
   ].map(([k, l, ic]) => k === 'reg'
@@ -1786,6 +1800,7 @@ function pintar() {
   pintarBanner();
   pintarSheet();
 }
+function finGraficas() { document.querySelectorAll('.graf-ancha').forEach(el => { el.scrollLeft = el.scrollWidth; }); }
 function repintar() { S.keepScroll = true; pintar(); }
 let toastT;
 function toast(t, ms) { const el = document.getElementById('toast'); el.innerHTML = `<div class="toast" role="status">${esc(t)}</div>`; clearTimeout(toastT); toastT = setTimeout(() => el.innerHTML = '', ms || 2400); }
