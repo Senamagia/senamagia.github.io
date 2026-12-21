@@ -1,13 +1,13 @@
 {
   "name": "Bote",
   "short_name": "Bote",
-  "description": "El bote común de Sena y Sara: tarros, sueldo de casa, deudas e ideas para ahorrar",
+  "description": "El dinero de casa de Sena y Sara: cuánto podéis gastar, lo que viene y lo guardado",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#EEEDE8",
-  "theme_color": "#EEEDE8",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
   "lang": "es",
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
