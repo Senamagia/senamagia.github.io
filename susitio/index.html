@@ -172,7 +172,7 @@ body.imprimiendo #imprimir{display:block;background:#fff}
    se borra queda marcado como borrado: así mañana se pueden
    juntar los datos de Sena y Sara en la nube sin perder nada.
    ========================================================= */
-const VERSION = '2.10.8';
+const VERSION = '2.10.9';
 const KEY = 'susitio-datos';
 const KEY_YO = 'susitio-yo';
 
@@ -534,7 +534,7 @@ function vistaHoy() {
   if (da && da.alimento) {
     const n = diffDays(f, da.fecha) + 1;
     const mp = datosDia(); const r = resumen(da.fecha, f, mp);
-    h += `<button class="mini" data-a="tab" data-tab="prog"><span class="ico" style="background:var(--teal-s);font-size:18px;font-weight:800;color:var(--teal-d)">${n}</span><span class="col grow"><span class="tiny b muted" style="text-transform:uppercase;letter-spacing:.05em">Dieta actual · día ${n}${da.diasPrueba ? ' de ' + da.diasPrueba : ''}</span><span class="b" style="font-size:17px">Solo ${esc(sinGramos(da.alimento))}</span>${gramosTransicion(f) != null ? (enPausa(transicion(), f) ? `<span class="small b" style="color:var(--warn)">Hoy: sin ${esc(transicion().alimento)} (prueba${transicion().pausa.nota ? ': ' + esc(transicion().pausa.nota) : ''})</span>` : `<span class="small b" style="color:${subeTransicion(f) ? 'var(--warn)' : 'var(--teal-d)'}">${subeTransicion(f) ? 'Hoy sube ' : 'Hoy: '}${esc(transicion().alimento)} ${fNum(gramosTransicion(f))} g</span>`) : ''}<span class="small muted">${r.tot ? r.g + ' días buenos de ' + r.tot : 'Aún sin días apuntados'}${r.peso != null ? ' · peso medio ' + Math.round(r.peso) + ' g' : ''}</span></span>${I.chev}</button>`;
+    h += `<button class="mini" data-a="tab" data-tab="prog"><span class="ico" style="background:var(--teal-s);font-size:18px;font-weight:800;color:var(--teal-d)">${n}</span><span class="col grow"><span class="tiny b muted" style="text-transform:uppercase;letter-spacing:.05em">Dieta actual · día ${n}${da.diasPrueba ? ' de ' + da.diasPrueba : ''}</span><span class="b" style="font-size:17px">Solo ${esc(sinGramos(da.alimento))}</span>${gramosTransicion(f) != null ? (enPausa(transicion(), f) ? `<span class="small b" style="color:var(--warn)">Hoy: sin ${esc(transicion().alimento)} (prueba${transicion().pausa.nota ? ': ' + esc(transicion().pausa.nota) : ''})</span>` : `<span class="small b" style="color:${subeTransicion(f) ? 'var(--warn)' : 'var(--teal-d)'}">${subeTransicion(f) ? 'Hoy sube ' : 'Hoy: '}${esc(transicion().alimento)} ${fNum(gramosTransicion(f))} g${(() => { const ya = gramosAlimDia(f, transicion()); return ya != null ? ' · llevas ' + fNum(ya) + ' g' : ''; })()}</span>`) : ''}<span class="small muted">${r.tot ? r.g + ' días buenos de ' + r.tot : 'Aún sin días apuntados'}${r.peso != null ? ' · peso medio ' + Math.round(r.peso) + ' g' : ''}</span></span>${I.chev}</button>`;
   }
   // Cómo va hoy
   const up = ultimoPeso();
@@ -819,6 +819,8 @@ function formComida() {
 }
 // La transición se da cuenta sola: si no hay comidas apuntadas con el alimento nuevo, pregunta si pausar; si vuelve a aparecer, pregunta si seguir
 const llevaAlim = (c, t) => !!t && claveAlim(c.que).includes(claveAlim(t.alimento));
+// Gramos del alimento nuevo en un día, sumando todas las tomas apuntadas con «pavo (Xg)»
+const gramosAlimDia = (d, t) => { let tot = 0, n = 0; vivos('comidas').forEach(c => { if (c.fecha !== d || !llevaAlim(c, t)) return; const m = RE_GRAMOS.exec(c.que || ''); const g = m ? num(m[2]) : null; if (g != null) { tot += g; n++; } }); return n ? Math.round(tot * 10) / 10 : null; };
 const diaSinAlim = (d, t) => { const l = vivos('comidas').filter(c => c.fecha === d); return l.length > 0 && !l.some(c => llevaAlim(c, t)); };
 function preguntaTransicion(f) {
   const t = transicion(); if (!t) return '';
@@ -834,7 +836,7 @@ function preguntaTransicion(f) {
   }
   const vuelve = vivos('comidas').filter(c => c.fecha >= t.pausa.desde && c.fecha <= f && llevaAlim(c, t)).sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.hora || '').localeCompare(a.hora || ''))[0];
   if (!vuelve || no[f] === 'sigue') return '';
-  const mg = RE_GRAMOS.exec(vuelve.que || ''), g = mg ? num(mg[2]) : (t.pausa.antes != null ? Math.max(0, t.pausa.antes - (t.paso || 1)) : t.inicio);
+  const gv = gramosAlimDia(vuelve.fecha, t), g = gv != null ? gv : (t.pausa.antes != null ? Math.max(0, t.pausa.antes - (t.paso || 1)) : t.inicio);
   return `<section class="card col" style="gap:10px;border:2px solid var(--teal-s)"><span class="b" style="font-size:17px">Ha vuelto a comer ${esc(t.alimento)}</span><span class="small">El ${fCorta(vuelve.fecha)} está apuntado «${esc(vuelve.que)}». ¿Seguimos con la transición desde ese día?</span>
     <label class="lbl">Seguir con (g)<input class="field" inputmode="decimal" id="trans-auto-g" value="${g != null ? fNum(g) : ''}"></label>
     <button class="btn btn-teal" data-a="trans-auto-sigue" data-f="${vuelve.fecha}">Sí, seguir la transición</button>
@@ -843,12 +845,14 @@ function preguntaTransicion(f) {
 // Si se apunta el alimento nuevo con unos gramos distintos de los que tocaban, ofrece ajustar la transición a lo que se le dio
 function ajusteGramos(f, t) {
   let vistos = {}; try { vistos = JSON.parse(localStorage.getItem('susitio-trans-ajuste') || '{}'); } catch (e) {}
-  const c = vivos('comidas').filter(x => x.fecha >= addDays(f, -2) && x.fecha <= f && x.fecha >= t.desde && llevaAlim(x, t) && RE_GRAMOS.test(x.que || ''))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha) || hk(b.hora).localeCompare(hk(a.hora)))[0];
-  if (!c || vistos[c.id]) return '';
-  const g = num(RE_GRAMOS.exec(c.que)[2]), toca = gramosTransicion(c.fecha);
-  if (g == null || toca == null || g === toca) return '';
-  return `<section class="card col" style="gap:10px;border:2px solid #F2D9B0"><span class="b" style="font-size:17px">¿Ajusto la transición?</span><span class="small">${c.fecha === f ? 'Hoy' : c.fecha === addDays(f, -1) ? 'Ayer' : 'El ' + fCorta(c.fecha)} tocaban ${fNum(toca)} g de ${esc(t.alimento)} y está apuntado con ${fNum(g)} g. Si ajusto, la transición sigue desde ${fNum(g)} g (subiendo ${fNum(t.paso)} g cada ${t.cada} días).</span>
+  // Se mira el total del día ya terminado (ayer o anteayer): hoy puede faltar alguna toma
+  let dia = null, g = null;
+  for (const d of [addDays(f, -1), addDays(f, -2)]) { if (d < t.desde || enPausa(t, d)) continue; const x = gramosAlimDia(d, t); if (x != null) { dia = d; g = x; break; } }
+  if (!dia || vistos['d:' + dia]) return '';
+  const toca = gramosTransicion(dia);
+  if (toca == null || toca === 0 || Math.abs(g - toca) < 0.5) return '';
+  const c = { fecha: dia, id: 'd:' + dia };
+  return `<section class="card col" style="gap:10px;border:2px solid #F2D9B0"><span class="b" style="font-size:17px">¿Ajusto la transición?</span><span class="small">${c.fecha === f ? 'Hoy' : c.fecha === addDays(f, -1) ? 'Ayer' : 'El ' + fCorta(c.fecha)} tocaban ${fNum(toca)} g de ${esc(t.alimento)} y en total se le dio ${fNum(g)} g. Si ajusto, la transición sigue desde ${fNum(g)} g (subiendo ${fNum(t.paso)} g cada ${t.cada} días).</span>
     <button class="btn btn-teal" data-a="trans-ajustar" data-f="${c.fecha}" data-g="${g}" data-id="${c.id}">Sí, seguir desde ${fNum(g)} g</button>
     <button class="btn btn-line" data-a="trans-ajuste-no" data-id="${c.id}">No, fue solo esa vez</button></section>`;
 }
@@ -857,7 +861,7 @@ function transCard(f) {
   if (!t) return `<button class="linkbtn" style="align-self:flex-start" data-a="trans-abrir">¿Hacéis una transición poco a poco a un alimento nuevo? Configúrala</button>`;
   if (enPausa(t, f)) return `<div class="col" style="gap:8px;background:#FFF4E0;border-radius:14px;padding:10px 12px"><span class="tiny b muted" style="text-transform:uppercase;letter-spacing:.05em">Transición en pausa</span><span class="b">Sin ${esc(t.alimento)} desde el ${fCorta(t.pausa.desde)}</span>${t.pausa.nota ? `<span class="tiny muted">${esc(t.pausa.nota)}</span>` : ''}<div class="row" style="gap:8px;flex-wrap:wrap"><label class="lbl" style="flex:1;min-width:120px">Volver con (g)<input class="field" inputmode="decimal" id="trans-reanudar-g" value="${fNum(t.pausa.antes != null ? Math.max(0, t.pausa.antes - (t.paso || 1)) : (t.inicio || 0))}"></label><button class="btn btn-teal" style="align-self:flex-end;min-height:46px" data-a="trans-reanudar">Volver a darle ${esc(t.alimento)}</button></div></div>`;
   const g = gramosTransicion(f), sig = (() => { for (let k = 1; k <= 30; k++) if (subeTransicion(addDays(f, k))) return addDays(f, k); return null; })();
-  return `<button class="row" style="gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;text-align:left" data-a="trans-abrir"><span class="col grow"><span class="tiny b muted" style="text-transform:uppercase;letter-spacing:.05em">Transición</span><span class="b">${esc(t.alimento)}: ${g != null ? fNum(g) + ' g ' + (f === hoy() ? 'hoy' : 'ese día') : 'empieza el ' + fCorta(t.desde)}</span><span class="tiny muted">Sube ${fNum(t.paso)} g cada ${t.cada} día${t.cada > 1 ? 's' : ''}${t.hasta ? ' hasta ' + fNum(t.hasta) + ' g' : ''}${sig ? ' · próxima subida: ' + fCorta(sig) + ' (' + fNum(gramosTransicion(sig)) + ' g)' : ''}${t.auto ? ' · calculado de lo apuntado, corrígelo si no es así' : ''}</span></span>${I.chev}</button>`;
+  return `<button class="row" style="gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;text-align:left" data-a="trans-abrir"><span class="col grow"><span class="tiny b muted" style="text-transform:uppercase;letter-spacing:.05em">Transición</span><span class="b">${esc(t.alimento)}: ${g != null ? fNum(g) + ' g ' + (f === hoy() ? 'hoy' : 'ese día') : 'empieza el ' + fCorta(t.desde)}</span>${(() => { const ya = gramosAlimDia(f, t); if (ya == null || g == null) return ''; const falta = Math.round((g - ya) * 10) / 10; return `<span class="small b" style="color:${falta > 0 ? 'var(--warn)' : 'var(--teal-d)'}">${f === hoy() ? 'Llevas' : 'Se le dio'} ${fNum(ya)} g${falta > 0 ? ' · faltan ' + fNum(falta) + ' g' : falta < 0 ? ' · ' + fNum(-falta) + ' g de más' : ' ✓'}</span>`; })()}<span class="tiny muted">Sube ${fNum(t.paso)} g cada ${t.cada} día${t.cada > 1 ? 's' : ''}${t.hasta ? ' hasta ' + fNum(t.hasta) + ' g' : ''}${sig ? ' · próxima subida: ' + fCorta(sig) + ' (' + fNum(gramosTransicion(sig)) + ' g)' : ''}${t.auto ? ' · calculado de lo apuntado, corrígelo si no es así' : ''}</span></span>${I.chev}</button>`;
 }
 function vistaSheetTrans() {
   const F = S.form;
